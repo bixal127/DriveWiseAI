@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Practical lessons')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-header">
+        <div>
+            <h1>Practical lessons</h1>
+            <p th:text="${me.admin} ? 'All instructors\' driving lessons.' : 'Your driving lessons. Record attendance, a score and remarks after each one.'">Lessons</p>
+        </div>
+        <a th:href="@{/manage/lessons/new}" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i>Schedule lesson</a>
+    </div>
+
+    <div class="card overflow-hidden">
+        <th:block th:if="${#lists.isEmpty(sessions)}">
+            <div th:replace="~{fragments/layout :: empty('bi-car-front', 'No lessons yet', 'Schedule the first practical lesson.')}"></div>
+        </th:block>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(sessions)}">
+            <table class="table table-modern align-middle">
+                <thead><tr><th>When</th><th>Student</th><th th:if="${me.admin}">Instructor</th><th>Vehicle</th><th>Status</th><th>Score</th><th style="min-width:200px">Remarks</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${sessions}" th:with="started=${!now.isBefore(s.startTime)}">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="mini-date">
+                                <span class="m" th:text="${#temporals.format(s.startTime, 'MMM')}">Dec</span>
+                                <span class="d" th:text="${#temporals.format(s.startTime, 'd')}">1</span>
+                            </div>
+                            <div class="small text-nowrap" th:text="${#temporals.format(s.startTime, 'EEE, h:mm a') + ' – ' + #temporals.format(s.endTime, 'h:mm a')}">time</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-body-emphasis" th:text="${s.enrollment.student.fullName}">Student</div>
+                        <div class="small text-muted" th:text="${s.enrollment.course.name}">Course</div>
+                    </td>
+                    <td th:if="${me.admin}" th:text="${s.instructor.fullName}">Instructor</td>
+                    <td class="small" th:text="${s.vehicle}">Vehicle</td>
+                    <td><span class="badge" th:classappend="${'soft-' + s.status.color}" th:text="${s.status.label}">Scheduled</span></td>
+                    <td th:text="${s.score != null ? s.score + '/10' : '–'}">–</td>
+                    <td class="small" th:text="${s.remarks}">Remarks</td>
+                    <td class="text-end text-nowrap">
+                        <button th:if="${started and s.status.name() != 'CANCELLED'}" class="btn btn-sm btn-soft" type="button"
+                                data-bs-toggle="modal" data-bs-target="#resultModal"
+                                th:attr="data-id=${s.id},data-name=${s.enrollment.student.fullName},data-score=${s.score},data-remarks=${s.remarks},data-status=${s.status}">
+                            <i class="bi bi-clipboard-check me-1"></i>Record</button>
+                        <form th:if="${!started and s.status.name() == 'SCHEDULED'}" class="d-inline" method="post"
+                              th:action="@{/manage/lessons/{id}/cancel(id=${s.id})}" onsubmit="return confirm('Cancel this lesson?')">
+                            <button class="btn btn-sm btn-white text-danger" type="submit">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div class="modal fade" id="resultModal" tabindex="-1" aria-labelledby="resultTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" id="resultForm" th:action="@{/manage/lessons/0/result}">
+            <div class="modal-header border-0">
+                <h2 class="modal-title h5" id="resultTitle">Record lesson</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-0">
+                <div class="segmented mb-3">
+                    <a href="#" class="active" data-present="true">Present</a>
+                    <a href="#" data-present="false">Absent</a>
+                </div>
+                <input type="hidden" name="present" id="present" value="true">
+                <div class="mb-3" id="scoreGroup">
+                    <label class="form-label" for="score">Score (0–10)</label>
+                    <input type="number" class="form-control" id="score" name="score" min="0" max="10">
+                </div>
+                <label class="form-label" for="remarks">Remarks</label>
+                <textarea class="form-control" id="remarks" name="remarks" rows="3" maxlength="1000"
+                          placeholder="What went well, what to practise next"></textarea>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-white" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    const base = /*[[@{/manage/lessons/}]]*/ '/manage/lessons/';
+    const modal = document.getElementById('resultModal');
+    const presentInput = document.getElementById('present');
+    function setPresent(present) {
+        presentInput.value = present;
+        modal.querySelectorAll('.segmented a').forEach(a => a.classList.toggle('active', a.dataset.present === String(present)));
+        document.getElementById('scoreGroup').style.display = present ? '' : 'none';
+        document.getElementById('score').required = present;
+    }
+    modal.querySelectorAll('.segmented a').forEach(a => a.addEventListener('click', e => {
+        e.preventDefault();
+        setPresent(a.dataset.present === 'true');
+    }));
+    modal.addEventListener('show.bs.modal', e => {
+        const b = e.relatedTarget;
+        document.getElementById('resultForm').action = base + b.dataset.id + '/result';
+        document.getElementById('resultTitle').textContent = 'Record lesson: ' + b.dataset.name;
+        document.getElementById('score').value = b.dataset.score || '';
+        document.getElementById('remarks').value = b.dataset.remarks || '';
+        setPresent(b.dataset.status !== 'ABSENT');
+    });
+</script>
+</body>
+</html>

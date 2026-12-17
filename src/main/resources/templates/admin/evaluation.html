@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('AI evaluation')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-header">
+        <div>
+            <h1>AI assistant evaluation</h1>
+            <p>Measures how well retrieval finds the right page, and whether out-of-scope questions are correctly refused.</p>
+        </div>
+        <form th:action="@{/admin/evaluation/run}" method="post">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-play-fill me-1"></i>Run evaluation</button>
+        </form>
+    </div>
+
+    <th:block th:if="${report != null}">
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3"><div class="card metric"><div class="card-body">
+                <div class="label" th:text="${'Top-' + report.topK() + ' page accuracy'}">Top-3 page accuracy</div>
+                <div class="value" th:text="${report.topKPageAccuracy() == null ? '–' : #numbers.formatDecimal(report.topKPageAccuracy(), 1, 1) + '%'}">0%</div>
+                <div class="hint">Expected page among the retrieved chunks</div></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card metric"><div class="card-body">
+                <div class="label">Top-1 page accuracy</div>
+                <div class="value" th:text="${report.top1PageAccuracy() == null ? '–' : #numbers.formatDecimal(report.top1PageAccuracy(), 1, 1) + '%'}">0%</div>
+                <div class="hint">Best chunk is from the expected page</div></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card metric"><div class="card-body">
+                <div class="label">Out-of-scope refusal</div>
+                <div class="value" th:text="${report.refusalRate() == null ? '–' : #numbers.formatDecimal(report.refusalRate(), 1, 1) + '%'}">0%</div>
+                <div class="hint">Answered "not found" when it should</div></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card metric"><div class="card-body">
+                <div class="label">Average retrieval time</div>
+                <div class="value" th:text="${report.averageRetrievalMs() == null ? '–' : #numbers.formatDecimal(report.averageRetrievalMs(), 1, 1) + ' ms'}">0 ms</div>
+                <div class="hint">Embed question + search index</div></div></div></div>
+        </div>
+        <div class="card mb-4"><div class="card-body p-4 small">
+            <div class="row g-3">
+                <div class="col-md-3"><strong th:text="${report.positiveCount()}">0</strong> in-scope and <strong th:text="${report.negativeCount()}">0</strong> out-of-scope questions</div>
+                <div class="col-md-3">Document accuracy: <strong th:text="${report.topKDocumentAccuracy() == null ? '–' : #numbers.formatDecimal(report.topKDocumentAccuracy(), 1, 1) + '%'}">0</strong></div>
+                <div class="col-md-3">Answered (in scope): <strong th:text="${report.answeredRate() == null ? '–' : #numbers.formatDecimal(report.answeredRate(), 1, 1) + '%'}">0</strong></div>
+                <div class="col-md-3">Threshold T = <strong th:text="${#numbers.formatDecimal(report.threshold(), 1, 2)}">0.40</strong></div>
+            </div>
+            <p class="text-muted mb-0 mt-3" th:if="${report.lowestCorrectScore() != null and report.highestOutOfScopeScore() != null}">
+                Lowest similarity of a correct in-scope match: <strong th:text="${#numbers.formatDecimal(report.lowestCorrectScore(), 1, 3)}">0</strong> ·
+                highest similarity of an out-of-scope question: <strong th:text="${#numbers.formatDecimal(report.highestOutOfScopeScore(), 1, 3)}">0</strong>.
+                A good threshold sits between these two numbers (set it with the <span class="kbd-key">RAG_THRESHOLD</span> environment variable).
+            </p>
+        </div></div>
+
+        <div class="card overflow-hidden mb-4">
+            <div class="table-responsive">
+                <table class="table table-modern align-middle">
+                    <thead><tr><th>Question</th><th>Expected</th><th>Retrieved (page · similarity)</th><th class="text-end">Rank</th><th>Result</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${report.rows()}">
+                        <td class="fw-semibold text-body-emphasis" th:text="${r.evalCase().question}">Question</td>
+                        <td class="small text-nowrap" th:text="${r.positive() ? 'page ' + r.evalCase().expectedPage : 'Not found'}">page 2</td>
+                        <td class="small">
+                            <span th:each="sc : ${r.result().topK()}" class="badge me-1"
+                                  th:classappend="${sc.score() >= report.threshold()} ? 'soft-success' : 'soft-secondary'"
+                                  th:text="${'p' + sc.chunk().page() + ' · ' + #numbers.formatDecimal(sc.score(), 1, 2)}">p2 · 0.71</span>
+                        </td>
+                        <td class="text-end" th:text="${r.rank() ?: '–'}">1</td>
+                        <td>
+                            <span th:if="${r.behavedCorrectly()}" class="hit"><i class="bi bi-check-circle-fill me-1"></i>Correct</span>
+                            <span th:unless="${r.behavedCorrectly()}" class="miss"><i class="bi bi-x-circle-fill me-1"></i>Wrong</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </th:block>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card"><div class="card-body p-4">
+                <h2 class="h6 mb-1">Add a test question</h2>
+                <p class="small text-muted">Leave the document empty for a question that is <em>not</em> in the material and should be refused.</p>
+                <form th:action="@{/admin/evaluation/cases}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="question">Question</label>
+                        <textarea class="form-control" id="question" name="question" rows="2" maxlength="500" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="documentId">Expected document</label>
+                        <select class="form-select" id="documentId" name="documentId">
+                            <option value="">None (out of scope)</option>
+                            <option th:each="d : ${documents}" th:value="${d.id}" th:text="${d.title}">Doc</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="page">Expected page</label>
+                        <input type="number" min="1" class="form-control" id="page" name="page">
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Add</button>
+                </form>
+            </div></div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card overflow-hidden">
+                <div class="p-3 border-bottom"><h2 class="h6 mb-0">Test set <span class="text-muted fw-normal" th:text="${'(' + #lists.size(cases) + ')'}">(0)</span></h2></div>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead><tr><th>Question</th><th>Expected answer location</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${cases}">
+                            <td th:text="${c.question}">Question</td>
+                            <td class="small">
+                                <span th:if="${c.expectsAnswer()}" th:text="${c.expectedDocument.title + ', page ' + c.expectedPage}">Doc, page 2</span>
+                                <span th:unless="${c.expectsAnswer()}" class="badge soft-warning">Out of scope</span>
+                            </td>
+                            <td class="text-end">
+                                <form th:action="@{/admin/evaluation/cases/{id}/delete(id=${c.id})}" method="post">
+                                    <button class="btn btn-sm btn-white text-danger" type="submit" title="Remove"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

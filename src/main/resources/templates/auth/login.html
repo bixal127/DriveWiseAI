@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<div class="auth-shell">
+    <aside th:replace="~{fragments/auth-aside :: aside}"></aside>
+    <main class="auth-main">
+        <div class="auth-form">
+            <div class="d-lg-none mb-4"><a th:replace="~{fragments/layout :: brand}"></a></div>
+            <h1 class="mb-1">Welcome back</h1>
+            <p class="text-muted mb-4">Sign in to continue your training.</p>
+            <div th:if="${param.error}" class="alert alert-danger py-2 d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>Wrong username or password, or the account is disabled.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-info py-2"><i class="bi bi-check-circle me-2"></i>You have been signed out.</div>
+            <div th:if="${success}" class="alert alert-success py-2"><i class="bi bi-check-circle-fill me-2"></i><span th:text="${success}"></span></div>
+            <form th:action="@{/login}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username or email</label>
+                    <div class="input-icon">
+                        <i class="bi bi-person"></i>
+                        <input type="text" class="form-control" id="username" name="username" required autofocus
+                               autocomplete="username" placeholder="Your username or email">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-icon">
+                        <i class="bi bi-lock"></i>
+                        <input type="password" class="form-control" id="password" name="password" required
+                               autocomplete="current-password" placeholder="••••••••">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Sign in</button>
+            </form>
+            <p class="text-center text-muted mt-4 mb-0">New student? <a th:href="@{/signup}" class="fw-semibold">Create an account</a></p>
+            <div class="divider my-4">Try a demo account</div>
+            <div class="d-grid gap-2">
+                <button type="button" class="demo-chip" data-user="Admin" data-password="Admin123">
+                    <span class="avatar">A</span><span><strong>Administrator</strong><small>Admin · Admin123</small></span>
+                    <i class="bi bi-arrow-right ms-auto text-muted"></i>
+                </button>
+                <button type="button" class="demo-chip" data-user="Instructor" data-password="Instructor123">
+                    <span class="avatar">I</span><span><strong>Instructor</strong><small>Instructor · Instructor123</small></span>
+                    <i class="bi bi-arrow-right ms-auto text-muted"></i>
+                </button>
+                <button type="button" class="demo-chip" data-user="Student" data-password="Student123">
+                    <span class="avatar">S</span><span><strong>Student</strong><small>Student · Student123</small></span>
+                    <i class="bi bi-arrow-right ms-auto text-muted"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // One click on a demo account fills the form and signs in.
+    document.querySelectorAll('.demo-chip').forEach(chip => chip.addEventListener('click', () => {
+        document.getElementById('username').value = chip.dataset.user;
+        document.getElementById('password').value = chip.dataset.password;
+        chip.closest('.auth-form').querySelector('form').submit();
+    }));
+</script>
+</body>
+</html>

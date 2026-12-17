@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Test result')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <a th:href="@{/tests}" class="back-link mb-2"><i class="bi bi-arrow-left"></i>Mock tests</a>
+
+    <div class="card mb-4">
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-auto">
+                    <div class="score-ring" th:classappend="${!attempt.passed} ? 'fail'" th:style="${'--p:' + attempt.percentage.intValue()}">
+                        <div><div><strong th:text="${attempt.percentage.intValue() + '%'}">80%</strong>
+                            <div class="small text-muted" th:text="${attempt.score + ' / ' + attempt.total}">8 / 10</div></div></div>
+                    </div>
+                </div>
+                <div class="col-md">
+                    <span class="badge mb-2" th:classappend="${attempt.passed} ? 'soft-success' : 'soft-danger'"
+                          th:text="${attempt.passed} ? 'Passed' : 'Not passed'">Passed</span>
+                    <h1 class="h3 mb-1" th:text="${attempt.test.title}">Test</h1>
+                    <p class="text-muted mb-3">
+                        Pass mark <span th:text="${attempt.test.passPercentage + '%'}">60%</span> ·
+                        submitted <span th:text="${#temporals.format(attempt.submittedAt, 'd MMM yyyy, h:mm a')}">date</span>
+                        <span th:if="${unanswered > 0}" th:text="${' · ' + unanswered + ' unanswered'}"></span>
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <form th:action="@{/tests/{id}/start(id=${attempt.test.id})}" method="post">
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Try again</button>
+                        </form>
+                        <a th:href="@{/assistant}" class="btn btn-soft"><i class="bi bi-stars me-1"></i>Ask the AI assistant</a>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <h2 class="card-title-sm mb-2">Score by topic</h2>
+                    <div th:replace="~{fragments/layout :: topicBars(${breakdown})}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5 mb-3">Review your answers</h2>
+    <div class="card q-card mb-3" th:each="q, it : ${questions}" th:with="a=${answers.get(q.id)}">
+        <div class="card-body p-4">
+            <div class="d-flex gap-3 mb-3">
+                <span class="q-num" th:text="${it.count}">1</span>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between gap-2">
+                        <span class="small text-muted" th:text="${q.topic.label}">Topic</span>
+                        <span th:if="${a != null and a.correct}" class="badge soft-success"><i class="bi bi-check2 me-1"></i>Correct</span>
+                        <span th:if="${a != null and !a.correct and a.selectedOption != null}" class="badge soft-danger"><i class="bi bi-x me-1"></i>Wrong</span>
+                        <span th:if="${a == null or a.selectedOption == null}" class="badge soft-secondary">Not answered</span>
+                    </div>
+                    <div class="fw-semibold text-body-emphasis" th:text="${q.text}">Question</div>
+                </div>
+            </div>
+            <div th:each="key : ${optionKeys}" class="option"
+                 th:classappend="${key == q.correctOption} ? 'correct' : (${a != null and key == a.selectedOption} ? 'wrong' : '')">
+                <span class="key" th:text="${key}">A</span>
+                <span th:text="${q.option(key)}">Option</span>
+                <span class="ms-auto small fw-semibold" th:if="${a != null and key == a.selectedOption}">Your answer</span>
+            </div>
+            <div class="alert alert-info small mb-0 mt-2" th:if="${q.explanation}">
+                <i class="bi bi-lightbulb me-1"></i><span th:text="${q.explanation}">Explanation</span>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

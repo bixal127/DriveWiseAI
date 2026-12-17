@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My lessons')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="page-header">
+        <div>
+            <h1>Practical lessons</h1>
+            <p>Your behind-the-wheel lessons, with scores and remarks from your instructor.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4" th:unless="${#lists.isEmpty(enrollments)}">
+        <div class="col-md-6 col-xl-4" th:each="e : ${enrollments}"
+             th:with="done=${completed.containsKey(e.id) ? completed.get(e.id) : 0}, total=${e.course.practicalSessions}">
+            <div class="card h-100"><div class="card-body p-4">
+                <div class="d-flex justify-content-between gap-2 mb-1">
+                    <span class="fw-semibold text-body-emphasis" th:text="${e.course.name}">Course</span>
+                    <span class="badge" th:classappend="${'soft-' + e.status.color}" th:text="${e.status.label}">Active</span>
+                </div>
+                <div class="small text-muted mb-2" th:text="${e.instructor != null ? 'Instructor: ' + e.instructor.fullName : 'Instructor to be assigned'}">Instructor</div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="seat-bar flex-grow-1 mt-0"><span th:style="${'width:' + (total == 0 ? 0 : (done * 100 / total > 100 ? 100 : done * 100 / total)) + '%'}"></span></div>
+                    <span class="small text-nowrap fw-semibold" th:text="${done + ' / ' + total}">0 / 10</span>
+                </div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card overflow-hidden">
+        <th:block th:if="${#lists.isEmpty(sessions)}">
+            <div th:replace="~{fragments/layout :: empty('bi-car-front', 'No lessons yet', 'Your instructor will schedule your practical lessons.')}"></div>
+        </th:block>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(sessions)}">
+            <table class="table table-modern align-middle">
+                <thead><tr><th>Date</th><th>Instructor</th><th>Vehicle &amp; place</th><th>Status</th><th>Score</th><th style="min-width:240px">Remarks</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${sessions}">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="mini-date">
+                                <span class="m" th:text="${#temporals.format(s.startTime, 'MMM')}">Dec</span>
+                                <span class="d" th:text="${#temporals.format(s.startTime, 'd')}">1</span>
+                            </div>
+                            <div class="small text-nowrap" th:text="${#temporals.format(s.startTime, 'EEE, h:mm a') + ' – ' + #temporals.format(s.endTime, 'h:mm a')}">time</div>
+                        </div>
+                    </td>
+                    <td th:text="${s.instructor.fullName}">Instructor</td>
+                    <td class="small"><div th:text="${s.vehicle}"></div><div class="text-muted" th:text="${s.location}"></div></td>
+                    <td><span class="badge" th:classappend="${'soft-' + s.status.color}" th:text="${s.status.label}">Scheduled</span></td>
+                    <td><strong th:if="${s.score != null}" th:text="${s.score + '/10'}">7/10</strong><span th:if="${s.score == null}" class="text-muted">–</span></td>
+                    <td class="small" th:text="${s.remarks}">Remarks</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

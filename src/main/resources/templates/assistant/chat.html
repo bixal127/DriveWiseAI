@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('AI Study Assistant')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 1100px">
+    <div class="page-header">
+        <div>
+            <h1><i class="bi bi-stars text-primary me-2"></i>AI Study Assistant</h1>
+            <p>Answers come only from your centre's study material, with the document and page they came from.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge soft-secondary" th:text="${indexedChunks + ' passages indexed'}">0 passages</span>
+            <span class="badge" th:classappend="${llm != null} ? 'soft-success' : 'soft-warning'"
+                  th:text="${llm != null} ? ${'Model: ' + llm} : 'Passage mode (no AI model configured)'">Model</span>
+        </div>
+    </div>
+
+    <div class="card chat-shell">
+        <div class="chat-log" id="log">
+            <div class="bubble ai">
+                <div class="who">DriveWise AI</div>Namaste! Ask me anything about traffic rules, road signs, safe driving, vehicle checks or first aid.
+                I only answer from the study material, and I'll tell you if something isn't covered.
+            </div>
+            <th:block th:each="h : ${history}">
+                <div class="bubble me" th:text="${h.query.question}">question</div>
+                <div class="bubble ai" th:classappend="${!h.query.found} ? 'not-found'">
+                    <div class="who">DriveWise AI <span class="mode-pill ms-1" th:text="${h.query.mode.label}">AI answer</span></div><span class="answer-text" th:text="${h.query.answer}">answer</span>
+                    <div class="sources" th:unless="${#lists.isEmpty(h.sources)}">
+                        <a class="source" th:each="s : ${h.sources}" target="_blank" rel="noopener"
+                           th:href="@{/documents/{id}/file(id=${s.documentId})} + '#page=' + ${s.page}">
+                            <span class="n" th:text="${s.number}">1</span>
+                            <span><span class="t" th:text="${s.title}">Doc</span> · page <span th:text="${s.page}">1</span></span>
+                        </a>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+        <div class="chat-input">
+            <div class="d-flex flex-wrap gap-2 mb-2" id="suggestions">
+                <button type="button" class="suggestion" th:each="s : ${suggestions}" th:text="${s}">Suggestion</button>
+            </div>
+            <form id="askForm" class="d-flex gap-2" autocomplete="off">
+                <input class="form-control" id="question" maxlength="500" placeholder="Type your question…" aria-label="Your question" required>
+                <button class="btn btn-primary px-4" type="submit" id="askBtn"><i class="bi bi-send"></i></button>
+            </form>
+        </div>
+    </div>
+    <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>
+        AI answers can be wrong. Check the cited page, and remember this is study help, not legal advice.</p>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    const askUrl = /*[[@{/api/assistant/ask}]]*/ '/api/assistant/ask';
+    const fileUrl = /*[[@{/documents/}]]*/ '/documents/';
+    const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+    const log = document.getElementById('log');
+    const input = document.getElementById('question');
+    const button = document.getElementById('askBtn');
+
+    // Turn [1] style citations into small badges (text is escaped first).
+    function renderCitations(el) {
+        el.innerHTML = el.textContent.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]))
+            .replace(/\[(\d+)\]/g, '<span class="cite">$1</span>');
+    }
+    document.querySelectorAll('.answer-text').forEach(renderCitations);
+
+    function add(cls, html) {
+        const div = document.createElement('div');
+        div.className = 'bubble ' + cls;
+        div.innerHTML = html;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        return div;
+    }
+
+    function addText(cls, text) {
+        const div = add(cls, '');
+        div.textContent = text;
+        return div;
+    }
+
+    function showAnswer(bubble, data) {
+        bubble.classList.toggle('not-found', data.mode === 'NOT_FOUND');
+        const modes = { LLM: 'AI answer', EXTRACTIVE: 'Passage', NOT_FOUND: 'Not found' };
+        bubble.innerHTML = '<div class="who">DriveWise AI <span class="mode-pill ms-1"></span>'
+            + '<span class="mode-pill ms-1 ms-time"></span></div><span class="answer-text"></span>';
+        bubble.querySelector('.mode-pill').textContent = modes[data.mode] || data.mode;
+        bubble.querySelector('.ms-time').textContent = data.responseMs + ' ms';
+        const text = bubble.querySelector('.answer-text');
+        text.textContent = data.answer;
+        renderCitations(text);
+        if (data.notice) {
+            const n = document.createElement('div');
+            n.className = 'small text-muted mt-2';
+            n.textContent = data.notice;
+            bubble.appendChild(n);
+        }
+        if (data.sources && data.sources.length) {
+            const list = document.createElement('div');
+            list.className = 'sources';
+            data.sources.forEach(s => {
+                const a = document.createElement('a');
+                a.className = 'source';
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.href = fileUrl + s.documentId + '/file#page=' + s.page;
+                a.innerHTML = '<span class="n"></span><span><span class="t"></span> · page <span class="p"></span>'
+                    + ' <span class="text-muted">(similarity <span class="sc"></span>)</span><span class="snip d-block"></span></span>';
+                a.querySelector('.n').textContent = s.number;
+                a.querySelector('.t').textContent = s.title;
+                a.querySelector('.p').textContent = s.page;
+                a.querySelector('.sc').textContent = s.score.toFixed(2);
+                a.querySelector('.snip').textContent = s.snippet;
+                list.appendChild(a);
+            });
+            bubble.appendChild(list);
+        }
+        log.scrollTop = log.scrollHeight;
+    }
+
+    async function ask(question) {
+        addText('me', question);
+        const pending = add('ai', '<div class="who">DriveWise AI</div><span class="typing"><span></span><span></span><span></span></span>');
+        button.disabled = true;
+        try {
+            const headers = { 'Content-Type': 'application/json' };
+            if (csrfHeader && csrfToken) headers[csrfHeader] = csrfToken;
+            const res = await fetch(askUrl, { method: 'POST', headers, body: JSON.stringify({ question }) });
+            const data = await res.json().catch(() => ({ error: 'Unexpected response from the server.' }));
+            if (!res.ok || data.error) {
+                pending.classList.add('not-found');
+                pending.textContent = data.error || 'Something went wrong. Please try again.';
+            } else {
+                showAnswer(pending, data);
+            }
+        } catch (e) {
+            pending.classList.add('not-found');
+            pending.textContent = 'Could not reach the server. Please try again.';
+        } finally {
+            button.disabled = false;
+            input.focus();
+        }
+    }
+
+    document.getElementById('askForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const q = input.value.trim();
+        if (q.length < 3) return;
+        input.value = '';
+        ask(q);
+    });
+    document.querySelectorAll('.suggestion').forEach(b => b.addEventListener('click', () => ask(b.textContent)));
+    log.scrollTop = log.scrollHeight;
+</script>
+</body>
+</html>

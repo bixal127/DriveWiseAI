@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${attempt.test.title})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <form th:action="@{/tests/attempts/{id}/submit(id=${attempt.id})}" method="post" id="testForm">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="page-header mb-3">
+                    <div>
+                        <h1 th:text="${attempt.test.title}">Test</h1>
+                        <p th:text="${#lists.size(questions) + ' questions · pass mark ' + attempt.test.passPercentage + '%. Choose one answer for each question.'}">info</p>
+                    </div>
+                </div>
+                <div class="card q-card mb-3" th:each="q, it : ${questions}" th:id="${'q-' + it.count}">
+                    <div class="card-body p-4">
+                        <div class="d-flex gap-3 mb-3">
+                            <span class="q-num" th:text="${it.count}">1</span>
+                            <div>
+                                <div class="small text-muted mb-1" th:text="${q.topic.label}">Topic</div>
+                                <div class="fw-semibold text-body-emphasis" th:text="${q.text}">Question</div>
+                            </div>
+                        </div>
+                        <label class="option" th:each="key : ${optionKeys}">
+                            <input type="radio" th:name="${'q' + q.id}" th:value="${key}" th:attr="data-index=${it.count}">
+                            <span class="key" th:text="${key}">A</span>
+                            <span th:text="${q.option(key)}">Option</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card sticky-side">
+                    <div class="card-body p-4">
+                        <div class="small text-muted fw-semibold text-uppercase" style="letter-spacing:.06em">Time left</div>
+                        <div class="timer mb-3" id="timer">--:--</div>
+                        <div class="small text-muted mb-2"><span id="answered">0</span> of <span th:text="${#lists.size(questions)}">0</span> answered</div>
+                        <div class="q-nav mb-4">
+                            <a th:each="q, it : ${questions}" th:href="${'#q-' + it.count}" th:id="${'nav-' + it.count}" th:text="${it.count}">1</a>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="submitBtn"><i class="bi bi-send-check me-1"></i>Submit test</button>
+                        <p class="small text-muted mt-3 mb-0">The test is submitted automatically when the time runs out.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    let secondsLeft = /*[[${secondsLeft}]]*/ 600;
+    const total = /*[[${#lists.size(questions)}]]*/ 10;
+    const form = document.getElementById('testForm');
+    const timer = document.getElementById('timer');
+    let submitting = false;
+
+    function tick() {
+        const m = Math.floor(secondsLeft / 60), s = secondsLeft % 60;
+        timer.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        timer.classList.toggle('low', secondsLeft <= 60);
+        if (secondsLeft <= 0) {
+            submitting = true;
+            form.submit();
+            return;
+        }
+        secondsLeft--;
+        setTimeout(tick, 1000);
+    }
+    tick();
+
+    form.addEventListener('change', e => {
+        if (e.target.type !== 'radio') return;
+        document.getElementById('nav-' + e.target.dataset.index).classList.add('done');
+        document.getElementById('answered').textContent = form.querySelectorAll('input[type=radio]:checked').length;
+    });
+
+    form.addEventListener('submit', e => {
+        const answered = form.querySelectorAll('input[type=radio]:checked').length;
+        if (!submitting && answered < total && !confirm((total - answered) + ' question(s) are unanswered. Submit anyway?')) {
+            e.preventDefault();
+            return;
+        }
+        submitting = true;
+        document.getElementById('submitBtn').disabled = true;
+    });
+
+    window.addEventListener('beforeunload', e => { if (!submitting) e.preventDefault(); });
+</script>
+</body>
+</html>

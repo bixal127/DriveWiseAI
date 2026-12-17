@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mock tests')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-header">
+        <div>
+            <h1>Mock tests</h1>
+            <p>Build timed tests from the question bank. Students only see published tests.</p>
+        </div>
+        <a th:href="@{/manage/tests/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Create test</a>
+    </div>
+
+    <div class="card overflow-hidden">
+        <th:block th:if="${#lists.isEmpty(tests)}">
+            <div th:replace="~{fragments/layout :: empty('bi-ui-checks', 'No tests yet', 'Create a test from the question bank.')}"></div>
+        </th:block>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(tests)}">
+            <table class="table table-modern align-middle">
+                <thead><tr><th>Test</th><th>Questions</th><th>Time</th><th>Pass mark</th><th>Attempts</th><th>Average</th><th>Status</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${tests}" th:with="s=${stats.get(t.id)}">
+                    <td>
+                        <div class="fw-semibold text-body-emphasis" th:text="${t.title}">Test</div>
+                        <div class="small text-muted" th:text="${'by ' + t.createdBy.fullName}">by</div>
+                    </td>
+                    <td th:text="${counts.get(t.id)}">10</td>
+                    <td th:text="${t.durationMinutes + ' min'}">15 min</td>
+                    <td th:text="${t.passPercentage + '%'}">60%</td>
+                    <td th:text="${s == null ? 0 : s.attempts}">0</td>
+                    <td>
+                        <span th:if="${s == null}" class="text-muted">–</span>
+                        <span th:unless="${s == null}" th:text="${#numbers.formatDecimal(s.averagePercent, 1, 0) + '% · ' + #numbers.formatDecimal(s.passRate, 1, 0) + '% pass'}">70%</span>
+                    </td>
+                    <td><span class="badge" th:classappend="${t.published} ? 'soft-success' : 'soft-secondary'" th:text="${t.published} ? 'Published' : 'Draft'">Draft</span></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/manage/tests/{id}/edit(id=${t.id})}" class="btn btn-sm btn-white" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <form class="d-inline" th:action="@{/manage/tests/{id}/publish(id=${t.id})}" method="post">
+                            <input type="hidden" name="published" th:value="${!t.published}">
+                            <button class="btn btn-sm" th:classappend="${t.published} ? 'btn-white' : 'btn-soft'" type="submit"
+                                    th:text="${t.published} ? 'Unpublish' : 'Publish'">Publish</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

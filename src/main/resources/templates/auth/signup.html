@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body>
+<div class="auth-shell">
+    <aside th:replace="~{fragments/auth-aside :: aside}"></aside>
+    <main class="auth-main">
+        <div class="auth-form" style="max-width: 480px">
+            <div class="d-lg-none mb-4"><a th:replace="~{fragments/layout :: brand}"></a></div>
+            <h1 class="mb-1">Create your student account</h1>
+            <p class="text-muted mb-4">Enrol in a course, study with the AI assistant and take mock tests.</p>
+            <div th:if="${error}" class="alert alert-danger py-2"><i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span></div>
+            <form th:action="@{/signup}" th:object="${form}" method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="fullName">Full name</label>
+                    <input class="form-control" th:field="*{fullName}" th:errorclass="is-invalid" autocomplete="name">
+                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="username">Username</label>
+                        <input class="form-control" th:field="*{username}" th:errorclass="is-invalid" autocomplete="username">
+                        <div class="invalid-feedback" th:errors="*{username}"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="phone">Phone <span class="text-muted fw-normal">(optional)</span></label>
+                        <input class="form-control" th:field="*{phone}" th:errorclass="is-invalid" autocomplete="tel">
+                        <div class="invalid-feedback" th:errors="*{phone}"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" autocomplete="email">
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-control" th:field="*{password}" th:errorclass="is-invalid" autocomplete="new-password">
+                    <div class="invalid-feedback" th:errors="*{password}"></div>
+                    <div class="form-text">At least 8 characters.</div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Create account</button>
+            </form>
+            <p class="text-center text-muted mt-4 mb-0">Already registered? <a th:href="@{/login}" class="fw-semibold">Sign in</a></p>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

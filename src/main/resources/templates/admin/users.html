@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-header">
+        <div>
+            <h1>Users</h1>
+            <p>Create instructor accounts and enable or disable any account. Students can also sign up themselves.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <div class="input-icon" style="min-width: 240px">
+                <i class="bi bi-search"></i>
+                <input type="search" id="filter" class="form-control" placeholder="Search users" aria-label="Search users">
+            </div>
+            <a th:href="@{/admin/users/new}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add user</a>
+        </div>
+    </div>
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle" id="users">
+                <thead><tr><th>User</th><th>Username</th><th>Phone</th><th>Role</th><th>Status</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${users}" th:with="self=${u.id == me.id}">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar" th:text="${u.initial}">A</span>
+                            <div>
+                                <div class="fw-semibold text-body-emphasis"><span th:text="${u.fullName}">Name</span>
+                                    <span th:if="${self}" class="badge soft-primary ms-1">You</span></div>
+                                <div class="small text-muted" th:text="${u.email}">email</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="kbd-key" th:text="${u.username}">user</span></td>
+                    <td th:text="${u.phone ?: '–'}">phone</td>
+                    <td><span class="badge" th:classappend="${u.role.name() == 'ADMIN'} ? 'soft-dark' : (${u.role.name() == 'INSTRUCTOR'} ? 'soft-info' : 'soft-primary')"
+                              th:text="${u.role.label}">Role</span></td>
+                    <td><span class="badge" th:classappend="${u.enabled} ? 'soft-success' : 'soft-secondary'" th:text="${u.enabled} ? 'Active' : 'Disabled'">Active</span></td>
+                    <td class="text-end">
+                        <form th:unless="${self}" th:action="@{/admin/users/{id}/enabled(id=${u.id})}" method="post">
+                            <input type="hidden" name="enabled" th:value="${!u.enabled}">
+                            <button class="btn btn-sm btn-white" th:classappend="${u.enabled} ? 'text-danger' : 'text-success'"
+                                    type="submit" th:text="${u.enabled} ? 'Disable' : 'Enable'">Disable</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    document.getElementById('filter').addEventListener('input', e => {
+        const term = e.target.value.toLowerCase();
+        document.querySelectorAll('#users tbody tr').forEach(r => r.style.display = r.textContent.toLowerCase().includes(term) ? '' : 'none');
+    });
+</script>
+</body>
+</html>

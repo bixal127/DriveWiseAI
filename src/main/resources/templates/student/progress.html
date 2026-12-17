@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My progress')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="page-header">
+        <div>
+            <h1>My progress</h1>
+            <p>Your topic-by-topic performance across every mock test you have taken.</p>
+        </div>
+        <a th:href="@{/tests}" class="btn btn-primary"><i class="bi bi-ui-checks me-1"></i>Take a mock test</a>
+    </div>
+
+    <div class="card mb-4" th:if="${#lists.isEmpty(history)}">
+        <div th:replace="~{fragments/layout :: empty('bi-graph-up', 'No results yet', 'Take a mock test and your topic report will appear here.')}"></div>
+    </div>
+
+    <div class="row g-4" th:unless="${#lists.isEmpty(history)}">
+        <div class="col-lg-7">
+            <div class="card h-100"><div class="card-body p-4">
+                <h2 class="card-title-sm mb-1">Correct answers by topic</h2>
+                <p class="small text-muted">Hover a bar to see how many answers it is based on.</p>
+                <div th:replace="~{fragments/layout :: topicBars(${topics})}"></div>
+            </div></div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100" th:if="${weakest != null}" th:classappend="${weakest.topic.cssClass}">
+                <div class="card-body p-4">
+                    <span class="cat-badge mb-3"><span class="cat-dot"></span>Focus topic</span>
+                    <h2 class="h4" th:text="${weakest.topic.label}">Topic</h2>
+                    <p class="text-muted">
+                        This is your weakest topic so far: <strong th:text="${weakest.correct + ' of ' + weakest.total}">3 of 8</strong>
+                        answers correct (<span th:text="${weakest.percent() + '%'}">40%</span>).
+                        Revise it in the study material and ask the AI assistant about anything that is unclear.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/assistant}" class="btn btn-primary btn-sm"><i class="bi bi-stars me-1"></i>Ask the assistant</a>
+                        <a th:href="@{/documents}" class="btn btn-white btn-sm"><i class="bi bi-book me-1"></i>Study material</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title mt-4" th:unless="${#lists.isEmpty(history)}"><h2>Result history</h2></div>
+    <div class="card overflow-hidden" th:unless="${#lists.isEmpty(history)}">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Result</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${history}">
+                    <td class="fw-semibold text-body-emphasis" th:text="${a.test.title}">Test</td>
+                    <td th:text="${#temporals.format(a.submittedAt, 'd MMM yyyy')}">date</td>
+                    <td th:text="${a.percentage.intValue() + '%'}">80%</td>
+                    <td><span class="badge" th:classappend="${a.passed} ? 'soft-success' : 'soft-danger'" th:text="${a.passed} ? 'Passed' : 'Failed'">Passed</span></td>
+                    <td class="text-end"><a th:href="@{/tests/attempts/{id}(id=${a.id})}" class="btn btn-sm btn-white">Review</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

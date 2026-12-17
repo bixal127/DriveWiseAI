@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Question bank')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-header">
+        <div>
+            <h1>Question bank</h1>
+            <p>Multiple-choice questions written and checked by instructors. Mock tests are built from these.</p>
+        </div>
+        <a th:href="@{/manage/questions/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add question</a>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a th:href="@{/manage/questions}" class="badge rounded-pill px-3 py-2 text-decoration-none"
+           th:classappend="${topic == null} ? 'text-bg-dark' : 'soft-secondary'">All topics</a>
+        <a th:each="t : ${topics}" th:href="@{/manage/questions(topic=${t})}" th:classappend="${t.cssClass}"
+           class="cat-badge text-decoration-none" th:style="${topic == t} ? 'outline: 2px solid var(--cat-ink)'">
+            <span class="cat-dot"></span><span th:text="${t.label}">Topic</span></a>
+    </div>
+
+    <div class="card overflow-hidden">
+        <th:block th:if="${#lists.isEmpty(questions)}">
+            <div th:replace="~{fragments/layout :: empty('bi-collection', 'No questions', 'Add the first question for this topic.')}"></div>
+        </th:block>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(questions)}">
+            <table class="table table-modern align-middle">
+                <thead><tr><th style="width:45%">Question</th><th>Correct answer</th><th>Topic</th><th>Status</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                <tr th:each="q : ${questions}" th:classappend="${!q.active} ? 'opacity-50'">
+                    <td class="fw-semibold text-body-emphasis" th:text="${q.text}">Question</td>
+                    <td class="small"><span class="kbd-key me-1" th:text="${q.correctOption}">A</span><span th:text="${q.option(q.correctOption)}">answer</span></td>
+                    <td><span class="cat-badge" th:classappend="${q.topic.cssClass}"><span class="cat-dot"></span><span th:text="${q.topic.label}">Topic</span></span></td>
+                    <td><span class="badge" th:classappend="${q.active} ? 'soft-success' : 'soft-secondary'" th:text="${q.active} ? 'Active' : 'Hidden'">Active</span></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/manage/questions/{id}/edit(id=${q.id})}" class="btn btn-sm btn-white" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <form class="d-inline" th:action="@{/manage/questions/{id}/active(id=${q.id})}" method="post">
+                            <input type="hidden" name="active" th:value="${!q.active}">
+                            <button class="btn btn-sm btn-white" type="submit" th:title="${q.active} ? 'Hide from new tests' : 'Restore'">
+                                <i class="bi" th:classappend="${q.active} ? 'bi-eye-slash' : 'bi-eye'"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

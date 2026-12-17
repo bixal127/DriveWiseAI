@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${testId == null ? 'Create test' : 'Edit test'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <a th:href="@{/manage/tests}" class="back-link mb-2"><i class="bi bi-arrow-left"></i>Mock tests</a>
+    <div class="page-header">
+        <div>
+            <h1 th:text="${testId == null ? 'Create test' : 'Edit test'}">Test</h1>
+            <p>Pick questions from the bank, or let DriveWise pick a random mix.</p>
+        </div>
+    </div>
+    <div th:if="${error}" class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span></div>
+    <div th:if="${locked}" class="alert alert-warning"><i class="bi bi-lock me-2"></i>Students have taken this test, so its questions are locked. You can still change the title, time and pass mark.</div>
+
+    <form th:action="${testId == null} ? @{/manage/tests/new} : @{/manage/tests/{id}/edit(id=${testId})}"
+          th:object="${form}" method="post" novalidate>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card sticky-side"><div class="card-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label" for="title">Title</label>
+                        <input class="form-control" th:field="*{title}" th:errorclass="is-invalid" maxlength="150">
+                        <div class="invalid-feedback" th:errors="*{title}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="description">Description</label>
+                        <textarea class="form-control" th:field="*{description}" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="durationMinutes">Minutes</label>
+                            <input type="number" min="1" max="180" class="form-control" th:field="*{durationMinutes}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{durationMinutes}"></div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="passPercentage">Pass mark %</label>
+                            <input type="number" min="1" max="100" class="form-control" th:field="*{passPercentage}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{passPercentage}"></div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-3 mb-3" style="background:#f2faf8" th:unless="${locked}">
+                        <label class="form-label small" for="randomCount">Random selection</label>
+                        <div class="input-group input-group-sm">
+                            <input type="number" class="form-control" id="randomCount" value="20" min="1">
+                            <button class="btn btn-soft" type="button" id="randomBtn"><i class="bi bi-shuffle me-1"></i>Pick</button>
+                        </div>
+                        <div class="form-text">Picks evenly across topics.</div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="small text-muted"><strong id="selectedCount" class="text-body-emphasis">0</strong> selected</span>
+                        <button type="button" class="btn btn-link btn-sm p-0" id="clearBtn" th:unless="${locked}">Clear</button>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Save test</button>
+                </div></div>
+            </div>
+            <div class="col-lg-8">
+                <div class="card mb-3" th:each="entry : ${questionsByTopic}" th:classappend="${entry.key.cssClass}">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="cat-badge"><span class="cat-dot"></span><span th:text="${entry.key.label}">Topic</span></span>
+                            <span class="small text-muted" th:text="${#lists.size(entry.value) + ' questions'}">5</span>
+                        </div>
+                        <div class="form-check py-1" th:each="q : ${entry.value}">
+                            <input class="form-check-input q-check" type="checkbox" name="questionIds" th:value="${q.id}"
+                                   th:id="${'qc' + q.id}" th:checked="${form.questionIds.contains(q.id)}"
+                                   th:disabled="${locked}" th:attr="data-topic=${entry.key}">
+                            <label class="form-check-label" th:for="${'qc' + q.id}" th:text="${q.text}">Question</label>
+                        </div>
+                    </div>
+                </div>
+                <!--/* Disabled checkboxes are not submitted, so keep the locked selection as hidden fields */-->
+                <th:block th:if="${locked}">
+                    <input type="hidden" name="questionIds" th:each="id : ${form.questionIds}" th:value="${id}">
+                </th:block>
+            </div>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    const checks = [...document.querySelectorAll('.q-check')];
+    const counter = document.getElementById('selectedCount');
+    const update = () => counter.textContent = checks.filter(c => c.checked).length;
+    checks.forEach(c => c.addEventListener('change', update));
+    update();
+
+    document.getElementById('clearBtn')?.addEventListener('click', () => { checks.forEach(c => c.checked = false); update(); });
+
+    // Random pick, spread evenly across topics (round-robin over shuffled topic lists).
+    document.getElementById('randomBtn')?.addEventListener('click', () => {
+        const wanted = Math.min(parseInt(document.getElementById('randomCount').value, 10) || 0, checks.length);
+        const byTopic = {};
+        checks.forEach(c => (byTopic[c.dataset.topic] ||= []).push(c));
+        Object.values(byTopic).forEach(list => list.sort(() => Math.random() - 0.5));
+        checks.forEach(c => c.checked = false);
+        let picked = 0;
+        while (picked < wanted) {
+            for (const list of Object.values(byTopic)) {
+                if (picked < wanted && list.length) { list.pop().checked = true; picked++; }
+            }
+        }
+        update();
+    });
+</script>
+</body>
+</html>

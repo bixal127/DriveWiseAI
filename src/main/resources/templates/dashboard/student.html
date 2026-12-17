@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="hero p-4 p-md-5 mb-4">
+        <span class="road"></span>
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <div class="eyebrow" th:text="${#temporals.format(now, 'EEEE, d MMMM')}">Today</div>
+                <h1 class="mb-2" th:text="${'Hi, ' + me.fullName}">Hi</h1>
+                <p class="opacity-75 mb-4">Keep practising: ask the AI assistant, take a mock test, and check your next lesson.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/assistant}" class="btn btn-light"><i class="bi bi-stars me-1"></i>Ask the AI assistant</a>
+                    <a th:href="@{/tests}" class="btn btn-ghost"><i class="bi bi-ui-checks me-1"></i>Take a mock test</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="d-flex gap-3 justify-content-lg-end flex-wrap flex-xl-nowrap">
+                    <div class="hero-stat"><div class="num" th:text="${attemptCount}">0</div><div class="lbl">tests taken</div></div>
+                    <div class="hero-stat"><div class="num" th:text="${testCount}">0</div><div class="lbl">tests available</div></div>
+                    <div class="hero-stat"><div class="num" th:text="${documentCount}">0</div><div class="lbl">study documents</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="section-title"><h2>My courses</h2><a th:href="@{/courses}">Browse courses <i class="bi bi-arrow-right"></i></a></div>
+            <div class="card mb-4">
+                <th:block th:if="${#lists.isEmpty(enrollments)}">
+                    <div th:replace="~{fragments/layout :: empty('bi-car-front', 'Not enrolled yet', 'Choose a driving course to get started.')}"></div>
+                    <div class="text-center pb-4"><a th:href="@{/courses}" class="btn btn-primary">See courses</a></div>
+                </th:block>
+                <div class="list-row" th:each="e : ${enrollments}"
+                     th:with="done=${completed.containsKey(e.id) ? completed.get(e.id) : 0}, total=${e.course.practicalSessions}">
+                    <span class="notif-icon"><i class="bi bi-car-front"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="fw-semibold text-body-emphasis" th:text="${e.course.name}">Course</span>
+                            <span class="badge" th:classappend="${'soft-' + e.status.color}" th:text="${e.status.label}">Active</span>
+                        </div>
+                        <div class="small text-muted">
+                            <span th:text="${e.course.licenseCategory.label}">Category</span> ·
+                            <span th:text="${e.instructor != null ? 'Instructor: ' + e.instructor.fullName : 'Instructor to be assigned'}">Instructor</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <div class="seat-bar flex-grow-1 mt-0"><span th:style="${'width:' + (total == 0 ? 0 : (done * 100 / total > 100 ? 100 : done * 100 / total)) + '%'}"></span></div>
+                            <span class="small text-muted text-nowrap" th:text="${done + ' / ' + total + ' lessons'}">0 / 10 lessons</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title"><h2>Recent mock tests</h2><a th:href="@{/progress}">My progress <i class="bi bi-arrow-right"></i></a></div>
+            <div class="card">
+                <th:block th:if="${#lists.isEmpty(results)}">
+                    <div th:replace="~{fragments/layout :: empty('bi-ui-checks', 'No tests taken yet', 'Mock tests show you which topics need more practice.')}"></div>
+                </th:block>
+                <a class="list-row text-decoration-none" th:each="a : ${results}" th:href="@{/tests/attempts/{id}(id=${a.id})}">
+                    <span class="notif-icon" th:classappend="${a.passed} ? 'text-success' : 'text-danger'">
+                        <i class="bi" th:classappend="${a.passed} ? 'bi-check2-circle' : 'bi-x-circle'"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-body-emphasis" th:text="${a.test.title}">Test</div>
+                        <div class="small text-muted" th:text="${#temporals.format(a.submittedAt, 'd MMM yyyy, h:mm a')}">date</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold text-body-emphasis" th:text="${a.percentage.intValue() + '%'}">80%</div>
+                        <span class="badge" th:classappend="${a.passed} ? 'soft-success' : 'soft-danger'" th:text="${a.passed} ? 'Passed' : 'Failed'">Passed</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="section-title"><h2>Upcoming lessons</h2><a th:href="@{/lessons}">All lessons</a></div>
+            <div class="card mb-4">
+                <th:block th:if="${#lists.isEmpty(upcoming)}">
+                    <div th:replace="~{fragments/layout :: empty('bi-calendar-event', 'No lessons booked', 'Your instructor schedules your practical lessons.')}"></div>
+                </th:block>
+                <div class="list-row" th:each="s : ${upcoming}">
+                    <div class="mini-date">
+                        <span class="m" th:text="${#temporals.format(s.startTime, 'MMM')}">Dec</span>
+                        <span class="d" th:text="${#temporals.format(s.startTime, 'd')}">1</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="fw-semibold text-body-emphasis" th:text="${#temporals.format(s.startTime, 'EEEE, h:mm a') + ' – ' + #temporals.format(s.endTime, 'h:mm a')}">time</div>
+                        <div class="small text-muted" th:text="${s.instructor.fullName + (s.vehicle != null ? ' · ' + s.vehicle : '')}">instructor</div>
+                        <div class="small text-muted" th:if="${s.location}"><i class="bi bi-geo-alt me-1"></i><span th:text="${s.location}"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title"><h2>Topic strengths</h2><a th:href="@{/progress}">Details</a></div>
+            <div class="card">
+                <div class="card-body p-4">
+                    <p th:if="${#lists.isEmpty(topics)}" class="text-muted mb-0">Take a mock test to see your strengths and weak topics.</p>
+                    <div th:replace="~{fragments/layout :: topicBars(${topics})}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

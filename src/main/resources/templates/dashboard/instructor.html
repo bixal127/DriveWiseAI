@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="hero p-4 p-md-5 mb-4">
+        <span class="road"></span>
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <div class="eyebrow" th:text="${#temporals.format(now, 'EEEE, d MMMM')}">Today</div>
+                <h1 class="mb-2" th:text="${'Welcome, ' + me.fullName}">Welcome</h1>
+                <p class="opacity-75 mb-4">Upload study material, manage the question bank and keep track of your students' lessons.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/manage/lessons/new}" class="btn btn-light"><i class="bi bi-calendar-plus me-1"></i>Schedule a lesson</a>
+                    <a th:href="@{/documents}" class="btn btn-ghost"><i class="bi bi-upload me-1"></i>Upload material</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="d-flex gap-3 justify-content-lg-end flex-wrap flex-xl-nowrap">
+                    <div class="hero-stat"><div class="num" th:text="${#lists.size(students)}">0</div><div class="lbl">my students</div></div>
+                    <div class="hero-stat"><div class="num" th:text="${questionCount}">0</div><div class="lbl">questions</div></div>
+                    <div class="hero-stat"><div class="num" th:text="${documentCount}">0</div><div class="lbl">documents</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="section-title"><h2>Upcoming lessons</h2><a th:href="@{/manage/lessons}">All lessons <i class="bi bi-arrow-right"></i></a></div>
+            <div class="card mb-4">
+                <th:block th:if="${#lists.isEmpty(upcoming)}">
+                    <div th:replace="~{fragments/layout :: empty('bi-calendar-event', 'Nothing scheduled', 'Schedule a practical lesson for one of your students.')}"></div>
+                </th:block>
+                <div class="list-row" th:each="s : ${upcoming}">
+                    <div class="mini-date">
+                        <span class="m" th:text="${#temporals.format(s.startTime, 'MMM')}">Dec</span>
+                        <span class="d" th:text="${#temporals.format(s.startTime, 'd')}">1</span>
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-body-emphasis" th:text="${s.enrollment.student.fullName}">Student</div>
+                        <div class="small text-muted" th:text="${#temporals.format(s.startTime, 'EEE, h:mm a') + ' – ' + #temporals.format(s.endTime, 'h:mm a') + ' · ' + s.enrollment.course.name}">time</div>
+                    </div>
+                    <span class="badge soft-info" th:text="${s.vehicle ?: 'Lesson'}">Lesson</span>
+                </div>
+            </div>
+
+            <div class="section-title"><h2>My students</h2></div>
+            <div class="card overflow-hidden">
+                <th:block th:if="${#lists.isEmpty(students)}">
+                    <div th:replace="~{fragments/layout :: empty('bi-people', 'No students assigned', 'The administrator assigns students to you when they enrol.')}"></div>
+                </th:block>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(students)}">
+                    <table class="table table-modern align-middle">
+                        <thead><tr><th>Student</th><th>Course</th><th style="min-width:150px">Lessons</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="e : ${students}" th:with="done=${completed.containsKey(e.id) ? completed.get(e.id) : 0}, total=${e.course.practicalSessions}">
+                            <td><div class="d-flex align-items-center gap-2">
+                                <span class="avatar" th:text="${e.student.initial}">A</span>
+                                <span class="fw-semibold text-body-emphasis" th:text="${e.student.fullName}">Name</span></div></td>
+                            <td th:text="${e.course.name}">Course</td>
+                            <td>
+                                <div class="small fw-semibold text-body-emphasis" th:text="${done + ' / ' + total}">0 / 10</div>
+                                <div class="seat-bar"><span th:style="${'width:' + (total == 0 ? 0 : (done * 100 / total > 100 ? 100 : done * 100 / total)) + '%'}"></span></div>
+                            </td>
+                            <td class="text-end"><a th:href="@{/manage/lessons/new(enrollment=${e.id})}" class="btn btn-sm btn-soft"><i class="bi bi-calendar-plus me-1"></i>Schedule</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="section-title"><h2>Class weak spots</h2><a th:href="@{/manage/results}">Results</a></div>
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <p class="small text-muted">Share of correct answers per topic, across all students' mock tests.</p>
+                    <p th:if="${#lists.isEmpty(topics)}" class="text-muted mb-0">No test results yet.</p>
+                    <div th:replace="~{fragments/layout :: topicBars(${topics})}"></div>
+                </div>
+            </div>
+
+            <div class="section-title"><h2>Latest results</h2></div>
+            <div class="card">
+                <th:block th:if="${#lists.isEmpty(results)}">
+                    <div th:replace="~{fragments/layout :: empty('bi-bar-chart', 'No results yet', 'Results appear when students submit mock tests.')}"></div>
+                </th:block>
+                <div class="list-row" th:each="a : ${results}">
+                    <span class="avatar" th:text="${a.student.initial}">A</span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-body-emphasis" th:text="${a.student.fullName}">Student</div>
+                        <div class="small text-muted text-truncate" th:text="${a.test.title}">Test</div>
+                    </div>
+                    <span class="badge" th:classappend="${a.passed} ? 'soft-success' : 'soft-danger'" th:text="${a.percentage.intValue() + '%'}">80%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

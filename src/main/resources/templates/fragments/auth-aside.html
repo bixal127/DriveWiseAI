@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Brand panel shown on the left of the sign-in and sign-up pages. */-->
+<aside th:fragment="aside" class="auth-aside">
+    <a th:replace="~{fragments/layout :: brand}"></a>
+    <div>
+        <h2 class="mb-3">Learn to drive. Pass the theory test.</h2>
+        <p class="opacity-75 mb-4" style="max-width: 440px">
+            Your driving centre's courses, lessons, study material and mock tests in one place, with an AI study
+            assistant that answers from your instructors' own notes.
+        </p>
+        <div class="feature-row">
+            <span class="ic"><i class="bi bi-stars"></i></span>
+            <div><strong>AI Study Assistant</strong><span>Ask anything about the study material. Every answer shows its page.</span></div>
+        </div>
+        <div class="feature-row">
+            <span class="ic"><i class="bi bi-ui-checks"></i></span>
+            <div><strong>Online mock tests</strong><span>Instant scoring and a topic-by-topic report.</span></div>
+        </div>
+        <div class="feature-row">
+            <span class="ic"><i class="bi bi-car-front"></i></span>
+            <div><strong>Practical lessons</strong><span>See your schedule, scores and instructor remarks.</span></div>
+        </div>
+    </div>
+    <div class="mock-card d-none d-xl-block align-self-end" style="max-width: 330px">
+        <div class="small fw-semibold text-muted mb-1"><i class="bi bi-stars me-1"></i>AI Assistant</div>
+        <div class="fw-bold mb-1">What does a blue circular sign mean?</div>
+        <div class="small">Blue circles are mandatory signs: they tell you what you must do. <span class="badge soft-primary">[1]</span></div>
+        <div class="small text-muted mt-2"><i class="bi bi-file-earmark-pdf me-1"></i>Driving Theory Handbook · page 2</div>
+    </div>
+</aside>
+</body>
+</html>

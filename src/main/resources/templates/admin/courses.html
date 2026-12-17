@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Courses')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-header">
+        <div>
+            <h1>Courses</h1>
+            <p>Courses the centre offers, and which instructors teach them.</p>
+        </div>
+        <a th:href="@{/admin/courses/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New course</a>
+    </div>
+    <div class="card overflow-hidden">
+        <th:block th:if="${#lists.isEmpty(courses)}">
+            <div th:replace="~{fragments/layout :: empty('bi-car-front', 'No courses yet', 'Create the first course.')}"></div>
+        </th:block>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(courses)}">
+            <table class="table table-modern align-middle">
+                <thead><tr><th>Course</th><th>Duration</th><th>Lessons</th><th>Fee</th><th>Instructors</th><th>Status</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${courses}">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="course-card"><span class="lic" style="width:40px;height:40px;font-size:1rem" th:text="${c.licenseCategory.name()}">B</span></span>
+                            <div>
+                                <div class="fw-semibold text-body-emphasis" th:text="${c.name}">Course</div>
+                                <div class="small text-muted" th:text="${c.licenseCategory.vehicles}">Vehicles</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="${c.durationDays + ' days'}">30 days</td>
+                    <td th:text="${c.practicalSessions}">15</td>
+                    <td class="text-nowrap" th:text="${'Rs ' + #numbers.formatDecimal(c.fee, 1, 'COMMA', 0, 'POINT')}">Rs 8,000</td>
+                    <td class="small">
+                        <span th:if="${#sets.isEmpty(c.instructors)}" class="badge soft-warning">None assigned</span>
+                        <div th:each="i : ${c.instructors}" th:text="${i.fullName}">Instructor</div>
+                    </td>
+                    <td><span class="badge" th:classappend="${c.active} ? 'soft-success' : 'soft-secondary'" th:text="${c.active} ? 'Open' : 'Closed'">Open</span></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/admin/courses/{id}/edit(id=${c.id})}" class="btn btn-sm btn-white"><i class="bi bi-pencil me-1"></i>Edit</a>
+                        <form class="d-inline" th:action="@{/admin/courses/{id}/active(id=${c.id})}" method="post">
+                            <input type="hidden" name="active" th:value="${!c.active}">
+                            <button class="btn btn-sm btn-white" type="submit" th:text="${c.active} ? 'Close' : 'Reopen'">Close</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

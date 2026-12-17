@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Study material')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-header">
+        <div>
+            <h1>Study material</h1>
+            <p>Documents approved by your instructors. The AI assistant answers questions from these files.</p>
+        </div>
+        <a th:href="@{/assistant}" class="btn btn-soft"><i class="bi bi-stars me-1"></i>Ask the AI assistant</a>
+    </div>
+
+    <!--/* Upload (instructors and administrators) */-->
+    <div class="card mb-4" sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">
+        <div class="card-body p-4">
+            <h2 class="h6 mb-1"><i class="bi bi-upload me-2 text-primary"></i>Upload a PDF</h2>
+            <p class="small text-muted mb-3">
+                The text is read page by page, split into small chunks and turned into embeddings so the assistant can
+                search it. Scanned PDFs (photos of pages) have no text and can't be used.
+            </p>
+            <form th:action="@{/documents}" method="post" enctype="multipart/form-data" class="row g-3 align-items-end" id="uploadForm">
+                <div class="col-lg-4">
+                    <label class="form-label" for="file">PDF file</label>
+                    <input class="form-control" type="file" id="file" name="file" accept="application/pdf,.pdf" required>
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label" for="title">Title <span class="text-muted fw-normal">(optional)</span></label>
+                    <input class="form-control" id="title" name="title" maxlength="200" placeholder="Uses the file name">
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label" for="description">Description <span class="text-muted fw-normal">(optional)</span></label>
+                    <input class="form-control" id="description" name="description" maxlength="500">
+                </div>
+                <div class="col-lg-2 d-grid">
+                    <button class="btn btn-primary" type="submit" id="uploadBtn"><i class="bi bi-cloud-arrow-up me-1"></i>Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(documents)}">
+        <div th:replace="~{fragments/layout :: empty('bi-file-earmark-pdf', 'No study material yet', 'Instructors upload PDFs here.')}"></div>
+    </div>
+
+    <div class="card overflow-hidden" th:unless="${#lists.isEmpty(documents)}">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                <tr><th>Document</th><th>Pages</th>
+                    <th sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">Chunks</th>
+                    <th sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">Status</th>
+                    <th>Uploaded</th><th class="text-end"></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${documents}">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="notif-icon" style="color:#b91c1c;background:#fee2e2"><i class="bi bi-file-earmark-pdf"></i></span>
+                            <div class="min-w-0">
+                                <div class="fw-semibold text-body-emphasis" th:text="${d.title}">Title</div>
+                                <div class="small text-muted" th:text="${d.description}" th:if="${d.description}">Description</div>
+                                <div class="small text-danger" th:if="${d.errorMessage}" th:text="${d.errorMessage}">Error</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="${d.pageCount}">0</td>
+                    <td sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')" th:text="${d.chunkCount}">0</td>
+                    <td sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">
+                        <span class="badge" th:classappend="${'soft-' + d.status.color}" th:text="${d.status.label}">Ready</span></td>
+                    <td class="small text-nowrap">
+                        <div th:text="${#temporals.format(d.uploadedAt, 'd MMM yyyy')}">date</div>
+                        <div class="text-muted" th:text="${d.uploadedBy.fullName}">by</div>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:if="${d.ready}" th:href="@{/documents/{id}/file(id=${d.id})}" target="_blank" rel="noopener"
+                           class="btn btn-sm btn-white"><i class="bi bi-eye me-1"></i>Open</a>
+                        <form sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')" class="d-inline"
+                              th:action="@{/documents/{id}/delete(id=${d.id})}" method="post"
+                              onsubmit="return confirm('Delete this document? The AI assistant will stop using it.')">
+                            <button class="btn btn-sm btn-white text-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // Processing a large PDF takes a few seconds; show that something is happening.
+    document.getElementById('uploadForm')?.addEventListener('submit', () => {
+        const btn = document.getElementById('uploadBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Processing…';
+    });
+</script>
+</body>
+</html>

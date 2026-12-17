@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>How the driving centre is doing: students, lessons, mock tests and the AI assistant.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/admin/evaluation}" class="btn btn-soft"><i class="bi bi-clipboard-data me-1"></i>AI evaluation</a>
+            <a th:href="@{/manage/results.csv}" class="btn btn-white"><i class="bi bi-download me-1"></i>Results (CSV)</a>
+        </div>
+    </div>
+
+    <div class="alert alert-warning d-flex align-items-center" th:unless="${#lists.isEmpty(unassigned)}">
+        <i class="bi bi-person-exclamation me-2"></i>
+        <span><strong th:text="${#lists.size(unassigned)}">1</strong> enrolment(s) still need an instructor.</span>
+        <a th:href="@{/admin/enrollments}" class="ms-auto fw-semibold">Assign now</a>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-xl-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-teal"><i class="bi bi-people"></i></span>
+            <div><div class="value" th:text="${stats.students}">0</div>
+                <div class="label">students · <span th:text="${stats.instructors}">0</span> instructors</div></div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-sky"><i class="bi bi-journal-check"></i></span>
+            <div><div class="value" th:text="${stats.activeEnrollments}">0</div>
+                <div class="label">active enrolments · <span th:text="${stats.activeCourses}">0</span> courses</div></div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-green"><i class="bi bi-car-front"></i></span>
+            <div><div class="value" th:text="${stats.completedSessions}">0</div>
+                <div class="label">lessons done · <span th:text="${stats.upcomingSessions}">0</span> scheduled</div></div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-amber"><i class="bi bi-ui-checks"></i></span>
+            <div><div class="value" th:text="${stats.passRate == null ? '–' : #numbers.formatDecimal(stats.passRate, 1, 0) + '%'}">0%</div>
+                <div class="label">pass rate · <span th:text="${stats.submittedAttempts}">0</span> tests taken</div></div></div></div></div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-rose"><i class="bi bi-file-earmark-pdf"></i></span>
+            <div><div class="value" th:text="${stats.readyDocuments}">0</div>
+                <div class="label">documents · <span th:text="${stats.chunks}">0</span> chunks indexed</div></div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-teal"><i class="bi bi-collection"></i></span>
+            <div><div class="value" th:text="${stats.activeQuestions}">0</div><div class="label">questions in the bank</div></div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-sky"><i class="bi bi-stars"></i></span>
+            <div><div class="value" th:text="${stats.assistantQuestions}">0</div>
+                <div class="label">AI questions · <span th:text="${stats.notFoundRate == null ? 'none' : #numbers.formatDecimal(stats.notFoundRate, 1, 0) + '% not found'}">0%</span></div></div></div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-tile"><div class="card-body">
+            <span class="icon ic-green"><i class="bi bi-speedometer"></i></span>
+            <div><div class="value" th:text="${stats.averageAssistantMs == null ? '–' : #numbers.formatDecimal(stats.averageAssistantMs, 1, 0) + ' ms'}">0 ms</div>
+                <div class="label">average AI response time</div></div></div></div></div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-body p-4">
+                <h2 class="card-title-sm">Correct answers by topic</h2>
+                <p class="small text-muted">All students, all mock tests</p>
+                <div class="chart-box"><canvas id="topicChart" role="img" aria-label="Percentage of correct answers by topic"></canvas></div>
+                <details class="mt-3 small">
+                    <summary class="text-muted fw-semibold">Show as table</summary>
+                    <table class="table table-sm mt-2 mb-0">
+                        <thead><tr><th>Topic</th><th class="text-end">Correct</th><th class="text-end">Answered</th><th class="text-end">%</th></tr></thead>
+                        <tbody><tr th:each="t : ${stats.topicScores}">
+                            <td th:text="${t.topic.label}">Topic</td><td class="text-end" th:text="${t.correct}">0</td>
+                            <td class="text-end" th:text="${t.total}">0</td><td class="text-end" th:text="${t.percent()}">0</td></tr></tbody>
+                    </table>
+                </details>
+            </div></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100"><div class="card-body p-4">
+                <h2 class="card-title-sm">Enrolments by course</h2>
+                <p class="small text-muted">Active and completed</p>
+                <div class="chart-box"><canvas id="courseChart" role="img" aria-label="Enrolments by course"></canvas></div>
+                <details class="mt-3 small">
+                    <summary class="text-muted fw-semibold">Show as table</summary>
+                    <table class="table table-sm mt-2 mb-0">
+                        <thead><tr><th>Course</th><th class="text-end">Enrolments</th></tr></thead>
+                        <tbody><tr th:each="entry : ${stats.enrollmentsByCourse}">
+                            <td th:text="${entry.key}">Course</td><td class="text-end" th:text="${entry.value}">0</td></tr></tbody>
+                    </table>
+                </details>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="section-title"><h2>Latest questions to the AI assistant</h2><a th:href="@{/assistant}">Open assistant</a></div>
+    <div class="card overflow-hidden">
+        <th:block th:if="${#lists.isEmpty(recentQuestions)}">
+            <div th:replace="~{fragments/layout :: empty('bi-stars', 'No questions yet', 'Questions students ask the assistant appear here.')}"></div>
+        </th:block>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(recentQuestions)}">
+            <table class="table table-modern align-middle">
+                <thead><tr><th>Question</th><th>Asked by</th><th>Result</th><th class="text-end">Best match</th><th class="text-end">Time</th></tr></thead>
+                <tbody>
+                <tr th:each="q : ${recentQuestions}">
+                    <td class="fw-semibold text-body-emphasis" th:text="${q.question}">Question</td>
+                    <td class="text-nowrap" th:text="${q.user.fullName}">User</td>
+                    <td><span class="badge" th:classappend="${q.found} ? 'soft-success' : 'soft-warning'" th:text="${q.mode.label}">AI answer</span></td>
+                    <td class="text-end" th:text="${q.topScore == null ? '–' : #numbers.formatDecimal(q.topScore, 1, 2)}">0.7</td>
+                    <td class="text-end text-nowrap" th:text="${q.responseMs + ' ms'}">10 ms</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const byCourse = /*[[${stats.enrollmentsByCourse}]]*/ {};
+    const topicLabels = /*[[${stats.topicScores.![topic.label]}]]*/ [];
+    const topicValues = /*[[${stats.topicScores.![percent()]}]]*/ [];
+
+    // Single-series bars: one validated hue, no legend, quiet grid, values in tooltips.
+    const SERIES = '#0d9488';
+    const MUTED = '#64748b';
+    const GRID = 'rgba(15, 23, 42, 0.06)';
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+
+    // Wrap long category names onto several lines instead of slanting them.
+    const wrap = s => s.split(' ').reduce((lines, w) => {
+        const last = lines[lines.length - 1];
+        if (last && (last + ' ' + w).length <= 16) lines[lines.length - 1] = last + ' ' + w; else lines.push(w);
+        return lines;
+    }, []);
+
+    function barChart(id, labels, values, horizontal, suffix, max) {
+        const valueAxis = { beginAtZero: true, max, ticks: { precision: 0, color: MUTED, callback: v => v + suffix },
+                            grid: { color: GRID }, border: { display: false } };
+        const labelAxis = { grid: { display: false }, ticks: { color: MUTED, maxRotation: 0, autoSkip: false } };
+        new Chart(document.getElementById(id), {
+            type: 'bar',
+            data: { labels, datasets: [{ data: values, backgroundColor: SERIES, hoverBackgroundColor: '#0f766e',
+                                         borderRadius: 4, borderSkipped: 'start', maxBarThickness: 30 }] },
+            options: {
+                indexAxis: horizontal ? 'y' : 'x',
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: { legend: { display: false },
+                           tooltip: { displayColors: false, backgroundColor: '#0f172a', padding: 10, cornerRadius: 8,
+                                      callbacks: { label: c => c.formattedValue + suffix } } },
+                scales: horizontal ? { x: valueAxis, y: labelAxis } : { x: labelAxis, y: valueAxis }
+            }
+        });
+    }
+
+    barChart('topicChart', topicLabels, topicValues, true, '%', 100);
+    barChart('courseChart', Object.keys(byCourse).map(wrap), Object.values(byCourse), false, '', undefined);
+</script>
+</body>
+</html>

@@ -132,6 +132,13 @@ Stop the app. In phpMyAdmin (http://localhost/phpmyadmin), drop the database `dr
 | `Access denied for user 'root'` | Your MySQL root user has a password. Set `DB_PASSWORD` (see [section 11](#11-configuration-reference)). |
 | Assistant shows *"Passage mode"* | Normal: no AI model key is set. See [section 5](#5-turning-on-a-free-ai-model-optional). |
 
+### Live deployment (Vercel + Neon Postgres)
+The hosted copy runs as a container on Vercel (`Dockerfile.vercel`) with a free **Neon Postgres** database from the Vercel Marketplace. Local development still uses MySQL/MariaDB.
+
+- `SPRING_PROFILES_ACTIVE=postgres` turns on `application-postgres.properties`, which reads the `PGHOST_UNPOOLED`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` variables Neon adds to the Vercel project.
+- PostgreSQL gets its own copy of the schema in `db/migration-postgresql` (same tables, Postgres types). Change both schema folders together.
+- Uploaded PDFs are stored on the container's disk, which Vercel resets on restart. The indexed passages stay in the database, so the assistant keeps working, but the original PDF download may disappear.
+
 ---
 
 ## 4. Demo accounts

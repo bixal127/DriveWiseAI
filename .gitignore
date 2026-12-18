@@ -34,3 +34,6 @@ build/
 
 ### DriveWise runtime files (uploaded PDFs) ###
 data/
+
+.vercel
+.env*

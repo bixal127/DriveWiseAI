@@ -24,9 +24,11 @@ public class DocumentChunk {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    /** Unit-length float vector stored as little-endian bytes (see VectorMath). */
-    @Lob
-    @Column(nullable = false, columnDefinition = "BLOB")
+    /**
+     * Unit-length float vector stored as little-endian bytes (see VectorMath).
+     * Plain byte[] (no @Lob) maps to BLOB on MySQL and BYTEA on PostgreSQL.
+     */
+    @Column(nullable = false)
     private byte[] embedding;
 
     protected DocumentChunk() {

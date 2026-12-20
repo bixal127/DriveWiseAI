@@ -12,10 +12,10 @@
             <div class="col-lg-7">
                 <div class="eyebrow" th:text="${#temporals.format(now, 'EEEE, d MMMM')}">Today</div>
                 <h1 class="mb-2" th:text="${'Hi, ' + me.fullName}">Hi</h1>
-                <p class="opacity-75 mb-4">Keep practising: ask the AI assistant, take a mock test, and check your next lesson.</p>
+                <p class="opacity-75 mb-4">This is your home page. Your courses, upcoming driving lessons and practice-test results are below.</p>
                 <div class="d-flex flex-wrap gap-2">
                     <a th:href="@{/assistant}" class="btn btn-light"><i class="bi bi-stars me-1"></i>Ask the AI assistant</a>
-                    <a th:href="@{/tests}" class="btn btn-ghost"><i class="bi bi-ui-checks me-1"></i>Take a mock test</a>
+                    <a th:href="@{/tests}" class="btn btn-ghost"><i class="bi bi-ui-checks me-1"></i>Take a practice test</a>
                 </div>
             </div>
             <div class="col-lg-5">
@@ -27,6 +27,42 @@
             </div>
         </div>
     </section>
+
+    <!--/* Getting started: shown until the three first steps are done */-->
+    <th:block th:with="enrolled=${!#lists.isEmpty(enrollments)}, tested=${attemptCount > 0}">
+    <section class="card mb-4" aria-labelledby="gettingStarted" th:unless="${enrolled and askedAssistant and tested}">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-1" id="gettingStarted"><i class="bi bi-flag me-2 text-primary"></i>Getting started</h2>
+            <p class="text-muted small mb-3">Three steps to get the most out of DriveWise AI. This box disappears when they're done.</p>
+            <ol class="checklist">
+                <li th:classappend="${enrolled} ? 'done'">
+                    <span class="tick" th:text="${enrolled} ? '✓' : '1'">1</span>
+                    <div>
+                        <a th:unless="${enrolled}" th:href="@{/courses}" class="what">Choose a driving course</a>
+                        <span th:if="${enrolled}" class="what">Choose a driving course</span>
+                        <div class="why">Pick motorcycle, car or scooter. Your school then assigns an instructor and books your driving lessons.</div>
+                    </div>
+                </li>
+                <li th:classappend="${askedAssistant} ? 'done'">
+                    <span class="tick" th:text="${askedAssistant} ? '✓' : '2'">2</span>
+                    <div>
+                        <a th:unless="${askedAssistant}" th:href="@{/assistant}" class="what">Ask the AI assistant a question</a>
+                        <span th:if="${askedAssistant}" class="what">Ask the AI assistant a question</span>
+                        <div class="why">For example, "What does a red triangle sign mean?" It answers from your school's study material and shows the page.</div>
+                    </div>
+                </li>
+                <li th:classappend="${tested} ? 'done'">
+                    <span class="tick" th:text="${tested} ? '✓' : '3'">3</span>
+                    <div>
+                        <a th:unless="${tested}" th:href="@{/tests}" class="what">Take your first practice test</a>
+                        <span th:if="${tested}" class="what">Take your first practice test</span>
+                        <div class="why">It's timed like the real theory exam. Afterwards you'll see every correct answer and your weakest topic.</div>
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </section>
+    </th:block>
 
     <div class="row g-4">
         <div class="col-lg-7">
@@ -56,10 +92,10 @@
                 </div>
             </div>
 
-            <div class="section-title"><h2>Recent mock tests</h2><a th:href="@{/progress}">My progress <i class="bi bi-arrow-right"></i></a></div>
+            <div class="section-title"><h2>Recent practice tests</h2><a th:href="@{/progress}">My progress <i class="bi bi-arrow-right"></i></a></div>
             <div class="card">
                 <th:block th:if="${#lists.isEmpty(results)}">
-                    <div th:replace="~{fragments/layout :: empty('bi-ui-checks', 'No tests taken yet', 'Mock tests show you which topics need more practice.')}"></div>
+                    <div th:replace="~{fragments/layout :: empty('bi-ui-checks', 'No tests taken yet', 'Practice tests show you which topics need more practice.')}"></div>
                 </th:block>
                 <a class="list-row text-decoration-none" th:each="a : ${results}" th:href="@{/tests/attempts/{id}(id=${a.id})}">
                     <span class="notif-icon" th:classappend="${a.passed} ? 'text-success' : 'text-danger'">
@@ -98,7 +134,7 @@
             <div class="section-title"><h2>Topic strengths</h2><a th:href="@{/progress}">Details</a></div>
             <div class="card">
                 <div class="card-body p-4">
-                    <p th:if="${#lists.isEmpty(topics)}" class="text-muted mb-0">Take a mock test to see your strengths and weak topics.</p>
+                    <p th:if="${#lists.isEmpty(topics)}" class="text-muted mb-0">Take a practice test to see your strengths and weak topics.</p>
                     <div th:replace="~{fragments/layout :: topicBars(${topics})}"></div>
                 </div>
             </div>

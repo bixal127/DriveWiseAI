@@ -103,7 +103,9 @@ public class AttemptService {
         List<AttemptAnswer> graded = new ArrayList<>();
         for (Question q : attempt.getTest().getQuestions()) {
             String choice = selected.get(q.getId());
-            graded.add(new AttemptAnswer(attempt, q, Question.OPTION_KEYS.contains(choice) ? choice : null));
+            // Unanswered questions have no choice (null); List.of(...).contains(null) would throw.
+            boolean valid = choice != null && Question.OPTION_KEYS.contains(choice);
+            graded.add(new AttemptAnswer(attempt, q, valid ? choice : null));
         }
         attempt.finish(graded, now);
     }

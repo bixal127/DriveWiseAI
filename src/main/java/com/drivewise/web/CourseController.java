@@ -41,7 +41,7 @@ public class CourseController {
     public String enroll(@PathVariable Long id, @AuthenticationPrincipal AppUserDetails me, RedirectAttributes redirect) {
         Enrollment e = enrollments.enroll(me.getId(), id);
         redirect.addFlashAttribute("success", "You are enrolled in " + e.getCourse().getName() + "."
-                + (e.getInstructor() == null ? " The centre will assign your instructor soon."
+                + (e.getInstructor() == null ? " The school will assign your instructor soon."
                 : " Your instructor is " + e.getInstructor().getFullName() + "."));
         return "redirect:/home";
     }

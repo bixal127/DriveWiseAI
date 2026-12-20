@@ -25,7 +25,14 @@ public class AuthController {
 
     @GetMapping("/")
     public String root(@AuthenticationPrincipal AppUserDetails me) {
-        return me == null ? "redirect:/login" : "redirect:/home";
+        // Visitors who are not signed in see a page that explains what DriveWise AI is.
+        return me == null ? "landing" : "redirect:/home";
+    }
+
+    /** The same explanation page, reachable when signed in (from the account menu). */
+    @GetMapping("/about")
+    public String about() {
+        return "landing";
     }
 
     @GetMapping("/login")

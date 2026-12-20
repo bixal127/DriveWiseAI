@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Mock tests')}"></head>
+<head th:replace="~{fragments/layout :: head('Practice tests')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container py-4">
     <div th:replace="~{fragments/layout :: flash}"></div>
     <div class="page-header">
         <div>
-            <h1>Mock tests</h1>
+            <h1>Practice tests</h1>
             <p>Build timed tests from the question bank. Students only see published tests.</p>
         </div>
         <a th:href="@{/manage/tests/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Create test</a>

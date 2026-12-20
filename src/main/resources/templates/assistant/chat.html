@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('AI Study Assistant')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
@@ -7,19 +7,29 @@
     <div class="page-header">
         <div>
             <h1><i class="bi bi-stars text-primary me-2"></i>AI Study Assistant</h1>
-            <p>Answers come only from your centre's study material, with the document and page they came from.</p>
+            <p>Ask a driving-theory question in your own words. Answers come only from your school's study material,
+                and each one shows the document and page it came from, so you can check it.</p>
         </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
-            <span class="badge soft-secondary" th:text="${indexedChunks + ' passages indexed'}">0 passages</span>
-            <span class="badge" th:classappend="${llm != null} ? 'soft-success' : 'soft-warning'"
-                  th:text="${llm != null} ? ${'Model: ' + llm} : 'Passage mode (no AI model configured)'">Model</span>
+            <span class="badge soft-secondary" sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')"
+                  th:text="${indexedChunks + ' searchable passages'}"
+                  title="Number of text passages from the study material that the assistant can search">0 passages</span>
+            <span class="badge" th:classappend="${llm != null} ? 'soft-success' : 'soft-secondary'"
+                  th:text="${llm != null} ? 'Writes answers with AI' : 'Answers are quoted from the material'"
+                  th:title="${llm != null} ? ${'Language model: ' + llm} : 'No AI language model is configured, so the assistant shows the best matching passage word for word.'">Mode</span>
         </div>
     </div>
 
+    <div class="alert alert-warning" role="alert" th:if="${indexedChunks == 0}">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>There is no study material yet, so the assistant can't answer
+        questions. <span sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')"><a th:href="@{/documents}" class="fw-semibold">Upload a PDF</a> to get started.</span>
+        <span sec:authorize="hasRole('STUDENT')">Please ask your instructor to upload the handbook.</span>
+    </div>
+
     <div class="card chat-shell">
-        <div class="chat-log" id="log">
+        <div class="chat-log" id="log" aria-live="polite" aria-label="Conversation with the AI study assistant">
             <div class="bubble ai">
-                <div class="who">DriveWise AI</div>Namaste! Ask me anything about traffic rules, road signs, safe driving, vehicle checks or first aid.
+                <div class="who">DriveWise AI</div>Namaste (hello)! Ask me anything about traffic rules, road signs, safe driving, vehicle checks or first aid.
                 I only answer from the study material, and I'll tell you if something isn't covered.
             </div>
             <th:block th:each="h : ${history}">
@@ -37,18 +47,20 @@
             </th:block>
         </div>
         <div class="chat-input">
-            <div class="d-flex flex-wrap gap-2 mb-2" id="suggestions">
+            <div class="d-flex flex-wrap gap-2 mb-2 align-items-center" id="suggestions">
+                <span class="small text-muted me-1">Try:</span>
                 <button type="button" class="suggestion" th:each="s : ${suggestions}" th:text="${s}">Suggestion</button>
             </div>
             <form id="askForm" class="d-flex gap-2" autocomplete="off">
-                <input class="form-control" id="question" maxlength="500" placeholder="Type your question…" aria-label="Your question" required>
-                <button class="btn btn-primary px-4" type="submit" id="askBtn"><i class="bi bi-send"></i></button>
+                <input class="form-control" id="question" maxlength="500" placeholder="Type your question here" aria-label="Your question" required>
+                <button class="btn btn-primary px-3 px-sm-4" type="submit" id="askBtn" aria-label="Ask"><i class="bi bi-send" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Ask</span></button>
             </form>
         </div>
     </div>
     <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>
-        AI answers can be wrong. Check the cited page, and remember this is study help, not legal advice.</p>
+        Answers can be wrong or incomplete. Click a source to open the page it came from and check it. This is study help, not legal advice.</p>
 </main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script th:inline="javascript">
     const askUrl = /*[[@{/api/assistant/ask}]]*/ '/api/assistant/ask';
@@ -83,11 +95,11 @@
 
     function showAnswer(bubble, data) {
         bubble.classList.toggle('not-found', data.mode === 'NOT_FOUND');
-        const modes = { LLM: 'AI answer', EXTRACTIVE: 'Passage', NOT_FOUND: 'Not found' };
-        bubble.innerHTML = '<div class="who">DriveWise AI <span class="mode-pill ms-1"></span>'
-            + '<span class="mode-pill ms-1 ms-time"></span></div><span class="answer-text"></span>';
-        bubble.querySelector('.mode-pill').textContent = modes[data.mode] || data.mode;
-        bubble.querySelector('.ms-time').textContent = data.responseMs + ' ms';
+        const modes = { LLM: 'AI answer', EXTRACTIVE: 'Quoted from study material', NOT_FOUND: 'Not found' };
+        bubble.innerHTML = '<div class="who">DriveWise AI <span class="mode-pill ms-1"></span></div><span class="answer-text"></span>';
+        const pill = bubble.querySelector('.mode-pill');
+        pill.textContent = modes[data.mode] || data.mode;
+        pill.title = 'Answered in ' + (data.responseMs / 1000).toFixed(1) + ' s';
         const text = bubble.querySelector('.answer-text');
         text.textContent = data.answer;
         renderCitations(text);
@@ -107,11 +119,11 @@
                 a.rel = 'noopener';
                 a.href = fileUrl + s.documentId + '/file#page=' + s.page;
                 a.innerHTML = '<span class="n"></span><span><span class="t"></span> · page <span class="p"></span>'
-                    + ' <span class="text-muted">(similarity <span class="sc"></span>)</span><span class="snip d-block"></span></span>';
+                    + '<span class="snip d-block"></span></span>';
+                a.title = 'Open page ' + s.page + ' (relevance ' + s.score.toFixed(2) + ')';
                 a.querySelector('.n').textContent = s.number;
                 a.querySelector('.t').textContent = s.title;
                 a.querySelector('.p').textContent = s.page;
-                a.querySelector('.sc').textContent = s.score.toFixed(2);
                 a.querySelector('.snip').textContent = s.snippet;
                 list.appendChild(a);
             });

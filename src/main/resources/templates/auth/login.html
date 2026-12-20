@@ -6,59 +6,81 @@
     <aside th:replace="~{fragments/auth-aside :: aside}"></aside>
     <main class="auth-main">
         <div class="auth-form">
-            <div class="d-lg-none mb-4"><a th:replace="~{fragments/layout :: brand}"></a></div>
-            <h1 class="mb-1">Welcome back</h1>
-            <p class="text-muted mb-4">Sign in to continue your training.</p>
-            <div th:if="${param.error}" class="alert alert-danger py-2 d-flex align-items-center">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>Wrong username or password, or the account is disabled.
+            <div class="d-lg-none mb-3"><a th:replace="~{fragments/layout :: brand}"></a></div>
+            <div class="auth-intro d-lg-none mb-4">
+                <strong>New here?</strong> DriveWise AI helps learner drivers get ready for the driving licence theory
+                test. <a th:href="@{/}" class="fw-semibold">See what it is</a> or try a demo account below.
             </div>
-            <div th:if="${param.logout}" class="alert alert-info py-2"><i class="bi bi-check-circle me-2"></i>You have been signed out.</div>
-            <div th:if="${success}" class="alert alert-success py-2"><i class="bi bi-check-circle-fill me-2"></i><span th:text="${success}"></span></div>
-            <form th:action="@{/login}" method="post" novalidate>
+            <h1 class="mb-1">Sign in</h1>
+            <p class="text-muted mb-4">Use the account you created, or the one your driving school gave you.</p>
+            <div th:if="${param.error}" class="alert alert-danger py-2 d-flex align-items-start" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
+                <span>That username and password don't match, or the account has been turned off. Passwords are case-sensitive.</span>
+            </div>
+            <div th:if="${param.logout}" class="alert alert-info py-2" role="status"><i class="bi bi-check-circle me-2"></i>You have been signed out.</div>
+            <div th:if="${success}" class="alert alert-success py-2" role="status"><i class="bi bi-check-circle-fill me-2"></i><span th:text="${success}"></span></div>
+            <form th:action="@{/login}" method="post" id="loginForm">
                 <div class="mb-3">
                     <label for="username" class="form-label">Username or email</label>
                     <div class="input-icon">
-                        <i class="bi bi-person"></i>
+                        <i class="bi bi-person" aria-hidden="true"></i>
                         <input type="text" class="form-control" id="username" name="username" required autofocus
-                               autocomplete="username" placeholder="Your username or email">
+                               autocomplete="username" placeholder="e.g. Student">
                     </div>
                 </div>
                 <div class="mb-4">
                     <label for="password" class="form-label">Password</label>
                     <div class="input-icon">
-                        <i class="bi bi-lock"></i>
+                        <i class="bi bi-lock" aria-hidden="true"></i>
                         <input type="password" class="form-control" id="password" name="password" required
-                               autocomplete="current-password" placeholder="••••••••">
+                               autocomplete="current-password" placeholder="Your password">
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-lg w-100">Sign in</button>
+                <button type="submit" class="btn btn-primary btn-lg w-100" id="loginBtn">Sign in</button>
             </form>
-            <p class="text-center text-muted mt-4 mb-0">New student? <a th:href="@{/signup}" class="fw-semibold">Create an account</a></p>
-            <div class="divider my-4">Try a demo account</div>
+            <p class="text-center text-muted mt-4 mb-0">No account yet? <a th:href="@{/signup}" class="fw-semibold">Create a free student account</a></p>
+
+            <div class="divider my-4">Or try a demo account</div>
+            <p class="small text-muted mb-2">One click signs you in with sample data. No sign-up needed.</p>
             <div class="d-grid gap-2">
-                <button type="button" class="demo-chip" data-user="Admin" data-password="Admin123">
-                    <span class="avatar">A</span><span><strong>Administrator</strong><small>Admin · Admin123</small></span>
-                    <i class="bi bi-arrow-right ms-auto text-muted"></i>
+                <button type="button" class="demo-chip" data-user="Student" data-password="Student123">
+                    <span class="avatar">S</span>
+                    <span><strong>Student <span class="badge soft-primary ms-1">Start here</span></strong>
+                        <small>Courses, AI assistant, practice tests, progress</small></span>
+                    <i class="bi bi-arrow-right ms-auto text-muted" aria-hidden="true"></i>
                 </button>
                 <button type="button" class="demo-chip" data-user="Instructor" data-password="Instructor123">
-                    <span class="avatar">I</span><span><strong>Instructor</strong><small>Instructor · Instructor123</small></span>
-                    <i class="bi bi-arrow-right ms-auto text-muted"></i>
+                    <span class="avatar">I</span>
+                    <span><strong>Instructor</strong><small>Study material, questions, tests, lessons, results</small></span>
+                    <i class="bi bi-arrow-right ms-auto text-muted" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="demo-chip" data-user="Student" data-password="Student123">
-                    <span class="avatar">S</span><span><strong>Student</strong><small>Student · Student123</small></span>
-                    <i class="bi bi-arrow-right ms-auto text-muted"></i>
+                <button type="button" class="demo-chip" data-user="Admin" data-password="Admin123">
+                    <span class="avatar">M</span>
+                    <span><strong>Manager (administrator)</strong><small>Users, courses, enrolments, statistics</small></span>
+                    <i class="bi bi-arrow-right ms-auto text-muted" aria-hidden="true"></i>
                 </button>
             </div>
+            <p class="small text-muted mt-3 mb-0">Demo logins: Student / Student123 · Instructor / Instructor123 · Admin / Admin123</p>
+            <p class="small mt-3 mb-0 d-none d-lg-block"><a th:href="@{/}"><i class="bi bi-arrow-left me-1"></i>What is DriveWise AI?</a></p>
         </div>
     </main>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script>
+    const form = document.getElementById('loginForm');
+    function busy() {
+        const btn = document.getElementById('loginBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Signing in…';
+    }
+    form.addEventListener('submit', busy);
     // One click on a demo account fills the form and signs in.
     document.querySelectorAll('.demo-chip').forEach(chip => chip.addEventListener('click', () => {
         document.getElementById('username').value = chip.dataset.user;
         document.getElementById('password').value = chip.dataset.password;
-        chip.closest('.auth-form').querySelector('form').submit();
+        document.querySelectorAll('.demo-chip').forEach(c => c.disabled = true);
+        busy();
+        form.submit();
     }));
 </script>
 </body>

@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Mock tests')}"></head>
+<head th:replace="~{fragments/layout :: head('Practice tests')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container py-4">
     <div th:replace="~{fragments/layout :: flash}"></div>
     <div class="page-header">
         <div>
-            <h1>Mock tests</h1>
-            <p>Practise for the written exam. Each test is timed and marked instantly, with a topic-by-topic report.</p>
+            <h1>Practice tests</h1>
+            <p>Practise for the written theory exam. Each test is timed and marked the moment you finish, with every answer explained and a score for each topic.</p>
         </div>
     </div>
 
     <div class="card mb-4" th:if="${#lists.isEmpty(tests)}">
-        <div th:replace="~{fragments/layout :: empty('bi-ui-checks', 'No tests available', 'Your instructors have not published any mock tests yet.')}"></div>
+        <div th:replace="~{fragments/layout :: empty('bi-ui-checks', 'No tests available', 'Your instructors have not published any practice tests yet.')}"></div>
     </div>
 
     <div class="row g-4 mb-5">
@@ -35,7 +35,9 @@
                                 <span class="badge ms-1" th:classappend="${b.intValue() >= t.passPercentage} ? 'soft-success' : 'soft-danger'"
                                       th:text="${b.intValue() >= t.passPercentage} ? 'Pass' : 'Below pass mark'">Pass</span></span>
                         </span>
-                        <form th:action="@{/tests/{id}/start(id=${t.id})}" method="post">
+                        <form th:action="@{/tests/{id}/start(id=${t.id})}" method="post"
+                              th:attr="data-confirm=${'This test has ' + n + ' questions and a ' + t.durationMinutes + '-minute timer that starts as soon as you begin. Ready?'}"
+                              onsubmit="return confirm(this.dataset.confirm)">
                             <button class="btn btn-primary btn-sm" type="submit" th:text="${b == null} ? 'Start test' : 'Try again'">Start test</button>
                         </form>
                     </div>

@@ -78,7 +78,7 @@
             <div class="section-title"><h2>Class weak spots</h2><a th:href="@{/manage/results}">Results</a></div>
             <div class="card mb-4">
                 <div class="card-body p-4">
-                    <p class="small text-muted">Share of correct answers per topic, across all students' mock tests.</p>
+                    <p class="small text-muted">Share of correct answers per topic, across all students' practice tests.</p>
                     <p th:if="${#lists.isEmpty(topics)}" class="text-muted mb-0">No test results yet.</p>
                     <div th:replace="~{fragments/layout :: topicBars(${topics})}"></div>
                 </div>
@@ -87,7 +87,7 @@
             <div class="section-title"><h2>Latest results</h2></div>
             <div class="card">
                 <th:block th:if="${#lists.isEmpty(results)}">
-                    <div th:replace="~{fragments/layout :: empty('bi-bar-chart', 'No results yet', 'Results appear when students submit mock tests.')}"></div>
+                    <div th:replace="~{fragments/layout :: empty('bi-bar-chart', 'No results yet', 'Results appear when students submit practice tests.')}"></div>
                 </th:block>
                 <div class="list-row" th:each="a : ${results}">
                     <span class="avatar" th:text="${a.student.initial}">A</span>

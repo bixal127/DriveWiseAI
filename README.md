@@ -1,10 +1,22 @@
 # DriveWise AI
 
-**An intelligent driving training and exam preparation system for driving centres in Nepal.**
+**Driving theory practice, an AI study assistant and lesson tracking for driving schools.**
 
-DriveWise AI runs the day-to-day work of a driving centre (students, courses, instructors and practical lessons). It also gives students an **AI study assistant** that answers theory questions *only* from the centre's own study material and shows the page each answer came from. Students practise with **timed mock tests** and see a **topic-by-topic report** of what to revise.
+**Live demo:** https://drive-wise-ai-brown.vercel.app (press *Try the student demo*, no sign-up needed)
 
-The whole backend is **Java (Spring Boot)** with a **MySQL / MariaDB** database (XAMPP). The AI parts are **free**:
+### In plain words
+Getting a driving licence means taking driving lessons and passing a written theory test on road signs, traffic rules and safety. DriveWise AI is a website that a driving school runs for its students:
+
+- **Learners** join a course, read the school's handbook, ask an **AI study assistant** questions (it answers only from the handbook and shows the page), take **timed practice tests**, see their **weakest topic**, and follow their **driving lessons** with the instructor's score and comments.
+- **Instructors** upload study PDFs, write test questions, build practice tests, schedule lessons and see class results.
+- **Managers (administrators)** manage accounts, courses and enrolments, and see school-wide statistics.
+
+It was designed for driving schools in Nepal (licence categories A, B and K, prices in rupees), but works with any country's material. The demo data is made up.
+
+### Technically
+DriveWise AI runs the day-to-day work of a driving school (students, courses, instructors and practical lessons). The **AI study assistant** answers theory questions *only* from the school's own study material and shows the page each answer came from. Students practise with **timed practice (mock) tests** and see a **topic-by-topic report** of what to revise.
+
+The whole backend is **Java (Spring Boot)**. It uses **MySQL / MariaDB** (XAMPP) locally and **PostgreSQL (Neon)** in the hosted demo. The AI parts are **free**:
 - The embedding model runs inside the app, offline.
 - The optional language model can be any free OpenAI-compatible API (Groq, Google Gemini or a local Ollama).
 
@@ -122,7 +134,7 @@ java -jar target/drivewise-ai-1.0.0.jar
 ```
 
 ### Starting again from a clean database
-Stop the app. In phpMyAdmin (http://localhost/phpmyadmin), drop the database `drivewise_ai`. Delete the `data/` folder, which holds the uploaded PDFs. Start the app again and the demo data will be recreated.
+Stop the app. In phpMyAdmin (http://localhost/phpmyadmin), drop the database `drivewise_ai` (uploaded PDFs are stored in it). Start the app again and the demo data will be recreated.
 
 ### Common problems
 | Problem | Fix |
@@ -130,6 +142,7 @@ Stop the app. In phpMyAdmin (http://localhost/phpmyadmin), drop the database `dr
 | `Communications link failure` | MySQL is not running. Start it in XAMPP. |
 | `Port 8080 already in use` | Another app is using the port. Stop it, or set the environment variable `SERVER_PORT=8081`. |
 | `Access denied for user 'root'` | Your MySQL root user has a password. Set `DB_PASSWORD` (see [section 11](#11-configuration-reference)). |
+| Uploading a PDF says *"The database could not store this PDF"* | XAMPP limits MariaDB packets to 1 MB. In `C:\xampp\mysql\bin\my.ini`, under `[mysqld]`, set `max_allowed_packet=32M` and restart MySQL. |
 | Assistant shows *"Passage mode"* | Normal: no AI model key is set. See [section 5](#5-turning-on-a-free-ai-model-optional). |
 
 ### Live deployment (Vercel + Neon Postgres)
@@ -137,7 +150,7 @@ The hosted copy runs as a container on Vercel (`Dockerfile.vercel`) with a free 
 
 - `SPRING_PROFILES_ACTIVE=postgres` turns on `application-postgres.properties`, which reads the `PGHOST_UNPOOLED`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` variables Neon adds to the Vercel project.
 - PostgreSQL gets its own copy of the schema in `db/migration-postgresql` (same tables, Postgres types). Change both schema folders together.
-- Uploaded PDFs are stored on the container's disk, which Vercel resets on restart. The indexed passages stay in the database, so the assistant keeps working, but the original PDF download may disappear.
+- Uploaded PDFs are stored **in the database** (`study_document_files`), so they survive container restarts. PDFs saved on disk by older versions are copied into the database on startup, and the generated demo handbook is recreated if its file was lost.
 
 ---
 
@@ -286,7 +299,7 @@ Services (service/, rag/)  ── business rules, transactions
    │              AssistantService → SemanticRetriever → VectorIndex (cosine) → LlmClient (optional)
    ▼
 Repositories (Spring Data JPA)  ──►  MySQL / MariaDB (Flyway-managed schema)
-                                     + data/uploads/ (stored PDFs)
+                                     (study PDFs are stored in the database too)
 ```
 
 **Design points**
@@ -300,7 +313,7 @@ Repositories (Spring Data JPA)  ──►  MySQL / MariaDB (Flyway-managed schem
 
 ## 9. Database design
 
-The schema is in `src/main/resources/db/migration/V1__initial_schema.sql` (14 tables).
+The schema is in `src/main/resources/db/migration/` (`V1__initial_schema.sql` plus `V2__study_document_files.sql`, 15 tables).
 
 | Table | Purpose |
 |---|---|
@@ -309,6 +322,7 @@ The schema is in `src/main/resources/db/migration/V1__initial_schema.sql` (14 ta
 | `enrollments` | Student ↔ course, with assigned instructor and status (ACTIVE/COMPLETED/CANCELLED) |
 | `practical_sessions` | Scheduled lessons: time, vehicle, place, status, score 0–10, remarks |
 | `study_documents` | Uploaded PDFs: title, stored file name, pages, chunks, status (PROCESSING/READY/FAILED) |
+| `study_document_files` | The original PDF bytes of each document (one row per document, deleted with it) |
 | `document_chunks` | Passages: page number, text and **embedding vector (BLOB)** |
 | `assistant_queries` | Log of questions to the assistant: answer, mode, top score, sources, response time |
 | `eval_cases` | Evaluation test set: question + expected document and page (empty = out of scope) |
@@ -328,7 +342,7 @@ Integrity is enforced in the database too: foreign keys, unique constraints (one
 - **Uploads:**
   - PDF only, checked by file signature,
   - 25 MB limit,
-  - stored under random names,
+  - stored in the database, never under the user's file name,
   - served through a path check that prevents path traversal.
 - **CSV export** neutralises spreadsheet formulas (CSV injection).
 - **Thymeleaf escapes all output.** Chat answers are added to the page with `textContent`, not raw HTML.
@@ -345,7 +359,7 @@ Set these as environment variables, or pass them as `--name=value` on the comman
 | `DB_URL` | `jdbc:mysql://localhost:3306/drivewise_ai?createDatabaseIfNotExist=true&...` | Database connection |
 | `DB_USERNAME` | `root` | Database user |
 | `DB_PASSWORD` | *(empty)* | Database password |
-| `STORAGE_DIR` | `./data/uploads` | Where uploaded PDFs are stored |
+| `STORAGE_DIR` | `./data/uploads` | Where older versions stored PDFs (read once and copied into the database) |
 | `RAG_THRESHOLD` | `0.25` | Relevance threshold T |
 | `LLM_BASE_URL` | `https://api.groq.com/openai/v1` | OpenAI-compatible API address |
 | `LLM_API_KEY` | *(empty: passage mode)* | API key for the language model |

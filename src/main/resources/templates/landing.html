@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Driving theory practice and lessons for driving schools')}"></head>
+<body class="landing">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main>
+    <!--/* 1. What it is, in one screen */-->
+    <section class="container pt-4 pt-lg-5">
+        <div class="hero landing-hero p-4 p-md-5">
+            <span class="road"></span>
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-7">
+                    <div class="eyebrow mb-2">For driving schools and learner drivers</div>
+                    <h1 class="display-title mb-3">Learn the rules of the road and get ready for your driving licence test.</h1>
+                    <p class="lead-text mb-4">
+                        DriveWise AI is a website for driving schools and their students. Learners study the school's
+                        handbook, ask an AI assistant questions, take practice tests that show which topics they're weak in,
+                        and keep track of their driving lessons. Everything is in one place.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <form th:action="@{/login}" method="post" class="demo-login" sec:authorize="!isAuthenticated()">
+                            <input type="hidden" name="username" value="Student">
+                            <input type="hidden" name="password" value="Student123">
+                            <button type="submit" class="btn btn-light btn-lg">
+                                <i class="bi bi-play-circle me-1"></i>Try the student demo
+                            </button>
+                        </form>
+                        <a sec:authorize="isAuthenticated()" th:href="@{/home}" class="btn btn-light btn-lg"><i class="bi bi-house me-1"></i>Go to my dashboard</a>
+                        <a href="#how-it-works" class="btn btn-ghost btn-lg">See how it works</a>
+                    </div>
+                    <p class="small mb-0 hero-note" sec:authorize="!isAuthenticated()"><i class="bi bi-check2-circle me-1"></i>No sign-up needed. The demo uses made-up sample data.</p>
+                </div>
+                <div class="col-lg-5 d-none d-md-block">
+                    <div class="preview-stack" aria-hidden="true">
+                        <div class="preview-card">
+                            <div class="small fw-semibold text-muted mb-1"><i class="bi bi-stars me-1"></i>AI assistant</div>
+                            <div class="fw-bold mb-1">What does a blue circular sign mean?</div>
+                            <div class="small">Blue circles are mandatory signs: they tell you what you must do, such as "keep left". <span class="cite-badge">1</span></div>
+                            <div class="small text-muted mt-2"><i class="bi bi-file-earmark-pdf me-1"></i>Source: Driving Theory Handbook, page 2</div>
+                        </div>
+                        <div class="preview-card offset">
+                            <div class="small fw-semibold text-muted mb-2"><i class="bi bi-graph-up me-1"></i>Your progress by topic</div>
+                            <div class="mini-bar"><span>Road signs</span><i style="--w:86%"></i><b>86%</b></div>
+                            <div class="mini-bar"><span>Traffic rules</span><i style="--w:72%"></i><b>72%</b></div>
+                            <div class="mini-bar weak"><span>First aid</span><i style="--w:40%"></i><b>40%</b></div>
+                            <div class="small text-danger mt-1 fw-semibold">Focus next: First aid</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!--/* 2. Why it exists */-->
+    <section class="container landing-section" id="why">
+        <div class="section-intro">
+            <h2>Why DriveWise AI exists</h2>
+            <p>
+                Getting a driving licence usually means two things: <strong>practical lessons</strong> behind the wheel
+                and a <strong>written theory test</strong> on road signs, traffic rules and safety. Many students
+                study from photocopied notes, can't tell which topics they're weak in, and arrange lessons by phone.
+                DriveWise AI fixes these three problems.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 problem-card"><div class="card-body p-4">
+                    <div class="problem">"I have a question about the notes, but my instructor isn't around."</div>
+                    <span class="feature-ic"><i class="bi bi-stars"></i></span>
+                    <h3 class="h5">Ask the AI assistant</h3>
+                    <p class="mb-0">Type a question in everyday words. The answer comes only from your school's
+                        handbook, and it shows the page so you can check. If the handbook doesn't cover it, it tells you
+                        instead of guessing.</p>
+                </div></div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 problem-card"><div class="card-body p-4">
+                    <div class="problem">"I don't know if I'm ready for the written test."</div>
+                    <span class="feature-ic"><i class="bi bi-ui-checks"></i></span>
+                    <h3 class="h5">Take practice tests</h3>
+                    <p class="mb-0">Timed multiple-choice tests, like the real exam. They're marked the moment you
+                        finish, every answer is explained, and you see your score for each topic.</p>
+                </div></div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 problem-card"><div class="card-body p-4">
+                    <div class="problem">"I lose track of my driving lessons."</div>
+                    <span class="feature-ic"><i class="bi bi-calendar-check"></i></span>
+                    <h3 class="h5">Follow your lessons</h3>
+                    <p class="mb-0">See when your next lesson is, who your instructor is and where to meet. After
+                        each lesson, read your instructor's score and comments.</p>
+                </div></div>
+            </div>
+        </div>
+    </section>
+
+    <!--/* 3. How it works */-->
+    <section class="landing-band" id="how-it-works">
+        <div class="container landing-section">
+            <div class="section-intro">
+                <h2>How it works for a student</h2>
+                <p>Four steps from your first visit to being ready for the test.</p>
+            </div>
+            <ol class="steps">
+                <li>
+                    <span class="step-n">1</span>
+                    <h3>Create an account</h3>
+                    <p>Sign up for free with your name and email, or try the demo without signing up.</p>
+                </li>
+                <li>
+                    <span class="step-n">2</span>
+                    <h3>Choose a course</h3>
+                    <p>Pick the licence you want: motorcycle, car or scooter. The school assigns your instructor.</p>
+                </li>
+                <li>
+                    <span class="step-n">3</span>
+                    <h3>Study and ask</h3>
+                    <p>Read the study material your instructors uploaded. Ask the AI assistant about anything unclear.</p>
+                </li>
+                <li>
+                    <span class="step-n">4</span>
+                    <h3>Practise and improve</h3>
+                    <p>Take practice tests, see your weakest topic, revise it, and keep up with your driving lessons.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!--/* 4. Who it's for */-->
+    <section class="container landing-section" id="who">
+        <div class="section-intro">
+            <h2>Who uses DriveWise AI</h2>
+            <p>There are three kinds of account. Each one sees only the pages it needs.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card h-100"><div class="card-body p-4">
+                    <span class="feature-ic"><i class="bi bi-person"></i></span>
+                    <h3 class="h5">Learner drivers</h3>
+                    <ul class="tick-list">
+                        <li>Join a driving course</li>
+                        <li>Read the study material</li>
+                        <li>Ask the AI assistant questions</li>
+                        <li>Take timed practice tests</li>
+                        <li>See progress by topic</li>
+                        <li>Check lesson times and feedback</li>
+                    </ul>
+                </div></div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100"><div class="card-body p-4">
+                    <span class="feature-ic"><i class="bi bi-person-badge"></i></span>
+                    <h3 class="h5">Driving instructors</h3>
+                    <ul class="tick-list">
+                        <li>Upload handbooks and notes (PDF)</li>
+                        <li>Write test questions with explanations</li>
+                        <li>Build practice tests</li>
+                        <li>See class results and weak topics</li>
+                        <li>Schedule lessons and record scores</li>
+                    </ul>
+                </div></div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100"><div class="card-body p-4">
+                    <span class="feature-ic"><i class="bi bi-building"></i></span>
+                    <h3 class="h5">Driving school managers</h3>
+                    <ul class="tick-list">
+                        <li>Create staff and student accounts</li>
+                        <li>Set up courses, prices and instructors</li>
+                        <li>Manage enrolments</li>
+                        <li>See school-wide statistics</li>
+                        <li>Check how accurate the AI assistant is</li>
+                    </ul>
+                </div></div>
+            </div>
+        </div>
+    </section>
+
+    <!--/* 5. Try it */-->
+    <section class="landing-band" id="demo" sec:authorize="!isAuthenticated()">
+        <div class="container landing-section">
+            <div class="section-intro">
+                <h2>Try it now, no sign-up</h2>
+                <p>Pick a role and you'll be signed in to a demo account straight away. Start with <strong>Student</strong> if you're not sure.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card h-100 demo-card recommended"><div class="card-body p-4 d-flex flex-column">
+                        <span class="badge soft-primary align-self-start mb-2">Recommended first</span>
+                        <h3 class="h5"><i class="bi bi-person me-2"></i>Student</h3>
+                        <p>See the learner's side: browse courses, ask the AI assistant, take a practice test and view your progress.</p>
+                        <form th:action="@{/login}" method="post" class="mt-auto demo-login">
+                            <input type="hidden" name="username" value="Student">
+                            <input type="hidden" name="password" value="Student123">
+                            <button type="submit" class="btn btn-primary w-100">Enter as Student</button>
+                        </form>
+                    </div></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card h-100 demo-card"><div class="card-body p-4 d-flex flex-column">
+                        <h3 class="h5"><i class="bi bi-person-badge me-2"></i>Instructor</h3>
+                        <p>Upload study PDFs, write questions, build practice tests, schedule lessons and see class results.</p>
+                        <form th:action="@{/login}" method="post" class="mt-auto demo-login">
+                            <input type="hidden" name="username" value="Instructor">
+                            <input type="hidden" name="password" value="Instructor123">
+                            <button type="submit" class="btn btn-white w-100">Enter as Instructor</button>
+                        </form>
+                    </div></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card h-100 demo-card"><div class="card-body p-4 d-flex flex-column">
+                        <h3 class="h5"><i class="bi bi-building me-2"></i>Manager (administrator)</h3>
+                        <p>Manage users, courses and enrolments, and see school-wide statistics and AI quality checks.</p>
+                        <form th:action="@{/login}" method="post" class="mt-auto demo-login">
+                            <input type="hidden" name="username" value="Admin">
+                            <input type="hidden" name="password" value="Admin123">
+                            <button type="submit" class="btn btn-white w-100">Enter as Manager</button>
+                        </form>
+                    </div></div>
+                </div>
+            </div>
+            <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>
+                Demo accounts are shared and use sample data, so other visitors can see what you change. Please don't
+                type real personal information. Want your own student account? <a th:href="@{/signup}" class="fw-semibold">Create one for free</a>.</p>
+        </div>
+    </section>
+
+    <!--/* 6. Questions */-->
+    <section class="container landing-section" id="faq">
+        <div class="section-intro">
+            <h2>Common questions</h2>
+        </div>
+        <div class="accordion faq" id="faqList">
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f1" aria-expanded="false" aria-controls="f1">What does the "AI" actually do?</button></h3>
+                <div id="f1" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">
+                    When you ask a question, it searches the school's study material for the pages that best match its
+                    meaning, then answers from those pages and shows which page each answer came from, so you can
+                    check it. If nothing in the material matches, it says <em>"Not found in the available study
+                    material"</em> rather than making something up. It's a study helper, not legal advice.
+                </div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2" aria-expanded="false" aria-controls="f2">Is this the official government licence exam?</button></h3>
+                <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">
+                    No. DriveWise AI is a training and practice tool for driving schools. The sample handbook in the
+                    demo is simplified example content. A real school would upload the official material for its country.
+                </div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3" aria-expanded="false" aria-controls="f3">Why Nepal? What are categories A, B and K?</button></h3>
+                <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">
+                    DriveWise AI was designed for driving schools in Nepal, so the demo uses Nepal's licence
+                    categories (<strong>A</strong>: motorcycle and scooter, <strong>B</strong>: car, jeep and van,
+                    <strong>K</strong>: scooter and moped) and prices in Nepali rupees (Rs). The "bluebook" mentioned in
+                    the material is a vehicle's registration book. The same system works with any country's study
+                    material and courses.
+                </div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4" aria-expanded="false" aria-controls="f4">Can I create my own account?</button></h3>
+                <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">
+                    Yes. <a th:href="@{/signup}">Create account</a> makes a free student account. Instructor and
+                    manager accounts are created by the school's administrator, which keeps those tools private.
+                </div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f5" aria-expanded="false" aria-controls="f5">Does it work on my phone?</button></h3>
+                <div id="f5" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body">
+                    Yes. It works in any modern browser on phones, tablets and computers. There's nothing to install.
+                </div></div>
+            </div>
+        </div>
+    </section>
+
+    <!--/* 7. Final call to action */-->
+    <section class="container pb-5" sec:authorize="!isAuthenticated()">
+        <div class="cta-strip">
+            <div>
+                <h2 class="h4 mb-1">Ready to look around?</h2>
+                <p class="mb-0">The student demo is the quickest way to see what DriveWise AI does.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <form th:action="@{/login}" method="post" class="demo-login">
+                    <input type="hidden" name="username" value="Student">
+                    <input type="hidden" name="password" value="Student123">
+                    <button type="submit" class="btn btn-primary">Try the student demo</button>
+                </form>
+                <a th:href="@{/signup}" class="btn btn-white">Create an account</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // Show that a demo sign-in is in progress (the first request to a sleeping server can take a few seconds).
+    document.querySelectorAll('.demo-login').forEach(f => f.addEventListener('submit', () => {
+        const b = f.querySelector('button');
+        b.disabled = true;
+        b.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Signing in…';
+    }));
+</script>
+</body>
+</html>

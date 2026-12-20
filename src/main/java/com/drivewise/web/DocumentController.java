@@ -5,7 +5,7 @@ import com.drivewise.exception.NotFoundException;
 import com.drivewise.rag.DocumentService;
 import com.drivewise.security.AppUserDetails;
 import com.drivewise.service.UserService;
-import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -22,8 +22,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 /** Study material: everyone can read ready documents; instructors and admins upload and delete them. */
 @Controller
@@ -49,8 +47,8 @@ public class DocumentController {
                          @AuthenticationPrincipal AppUserDetails me, RedirectAttributes redirect) {
         StudyDocument doc = documents.upload(file, title, description, users.get(me.getId()));
         if (doc.isReady()) {
-            redirect.addFlashAttribute("success", "\"" + doc.getTitle() + "\" is ready: " + doc.getPageCount()
-                    + " pages split into " + doc.getChunkCount() + " searchable chunks.");
+            redirect.addFlashAttribute("success", "\"" + doc.getTitle() + "\" is ready (" + doc.getPageCount()
+                    + " pages). The AI assistant can now answer questions from it.");
         } else {
             redirect.addFlashAttribute("error", "\"" + doc.getTitle() + "\" could not be processed. " + doc.getErrorMessage());
         }
@@ -72,15 +70,14 @@ public class DocumentController {
         if (!doc.isReady() && !me.canTeach()) {
             throw new NotFoundException("Document not found");
         }
-        Path path = documents.fileFor(doc);
-        if (!Files.exists(path)) {
-            throw new NotFoundException("The file for this document is missing");
-        }
+        byte[] content = documents.content(doc).orElseThrow(() -> new NotFoundException(
+                "The original PDF of \"" + doc.getTitle() + "\" is no longer available. "
+                        + "The AI assistant can still answer questions from its text."));
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
                         .filename(doc.getOriginalFilename(), StandardCharsets.UTF_8).build().toString())
                 .header("X-Content-Type-Options", "nosniff")
-                .body(new FileSystemResource(path));
+                .body(new ByteArrayResource(content));
     }
 }

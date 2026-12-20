@@ -6,7 +6,7 @@
 <main class="container py-4">
     <div class="page-header">
         <div>
-            <h1>Mock test results</h1>
+            <h1>Practice test results</h1>
             <p>Every submitted test, with class-wide performance by topic.</p>
         </div>
         <a th:href="@{/manage/results.csv}" class="btn btn-white"><i class="bi bi-download me-1"></i>Export CSV</a>
@@ -48,7 +48,7 @@
             </div>
         </div>
         <th:block th:if="${#lists.isEmpty(attempts)}">
-            <div th:replace="~{fragments/layout :: empty('bi-bar-chart', 'No results yet', 'Results appear when students submit mock tests.')}"></div>
+            <div th:replace="~{fragments/layout :: empty('bi-bar-chart', 'No results yet', 'Results appear when students submit practice tests.')}"></div>
         </th:block>
         <div class="table-responsive" th:unless="${#lists.isEmpty(attempts)}">
             <table class="table table-modern align-middle" id="results">

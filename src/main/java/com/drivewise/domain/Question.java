@@ -63,7 +63,7 @@ public class Question {
 
     public void update(String text, String optionA, String optionB, String optionC, String optionD,
                        String correctOption, String explanation, Topic topic) {
-        if (!OPTION_KEYS.contains(correctOption)) {
+        if (correctOption == null || !OPTION_KEYS.contains(correctOption)) {
             throw new IllegalArgumentException("Correct option must be A, B, C or D");
         }
         this.text = text;

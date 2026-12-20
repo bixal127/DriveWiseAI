@@ -6,10 +6,14 @@
     <aside th:replace="~{fragments/auth-aside :: aside}"></aside>
     <main class="auth-main">
         <div class="auth-form" style="max-width: 480px">
-            <div class="d-lg-none mb-4"><a th:replace="~{fragments/layout :: brand}"></a></div>
-            <h1 class="mb-1">Create your student account</h1>
-            <p class="text-muted mb-4">Enrol in a course, study with the AI assistant and take mock tests.</p>
-            <div th:if="${error}" class="alert alert-danger py-2"><i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span></div>
+            <div class="d-lg-none mb-3"><a th:replace="~{fragments/layout :: brand}"></a></div>
+            <div class="auth-intro d-lg-none mb-4">
+                DriveWise AI helps learner drivers get ready for the driving licence theory test.
+                <a th:href="@{/}" class="fw-semibold">See what it is</a>.
+            </div>
+            <h1 class="mb-1">Create your free student account</h1>
+            <p class="text-muted mb-4">After signing up you can choose a driving course, read the study material, ask the AI assistant and take practice tests.</p>
+            <div th:if="${error}" class="alert alert-danger py-2" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span></div>
             <form th:action="@{/signup}" th:object="${form}" method="post" novalidate>
                 <div class="mb-3">
                     <label class="form-label" for="fullName">Full name</label>
@@ -29,7 +33,7 @@
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="email">Email</label>
+                    <label class="form-label" for="email">Email <span class="text-muted fw-normal">(you can sign in with it too)</span></label>
                     <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" autocomplete="email">
                     <div class="invalid-feedback" th:errors="*{email}"></div>
                 </div>
@@ -37,11 +41,12 @@
                     <label class="form-label" for="password">Password</label>
                     <input type="password" class="form-control" th:field="*{password}" th:errorclass="is-invalid" autocomplete="new-password">
                     <div class="invalid-feedback" th:errors="*{password}"></div>
-                    <div class="form-text">At least 8 characters.</div>
+                    <div class="form-text">At least 8 characters. You'll use your username (or email) and this password to sign in.</div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-lg w-100">Create account</button>
             </form>
-            <p class="text-center text-muted mt-4 mb-0">Already registered? <a th:href="@{/login}" class="fw-semibold">Sign in</a></p>
+            <p class="text-center text-muted mt-4 mb-0">Already have an account? <a th:href="@{/login}" class="fw-semibold">Sign in</a></p>
+            <p class="text-center small text-muted mt-2 mb-0">Just looking? <a th:href="@{/login}">Try a demo account</a> instead, no sign-up needed.</p>
         </div>
     </main>
 </div>

@@ -4,16 +4,17 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
     <div class="page-header">
         <div>
             <h1>My progress</h1>
-            <p>Your topic-by-topic performance across every mock test you have taken.</p>
+            <p>How well you score in each exam topic, across every practice test you have taken. Revise your weakest topic first.</p>
         </div>
-        <a th:href="@{/tests}" class="btn btn-primary"><i class="bi bi-ui-checks me-1"></i>Take a mock test</a>
+        <a th:href="@{/tests}" class="btn btn-primary"><i class="bi bi-ui-checks me-1"></i>Take a practice test</a>
     </div>
 
     <div class="card mb-4" th:if="${#lists.isEmpty(history)}">
-        <div th:replace="~{fragments/layout :: empty('bi-graph-up', 'No results yet', 'Take a mock test and your topic report will appear here.')}"></div>
+        <div th:replace="~{fragments/layout :: empty('bi-graph-up', 'No results yet', 'Take a practice test and your topic report will appear here.')}"></div>
     </div>
 
     <div class="row g-4" th:unless="${#lists.isEmpty(history)}">

@@ -41,6 +41,10 @@ public class RagConfig {
 
         @EventListener(ApplicationReadyEvent.class)
         public void load() {
+            int copied = documents.storeMissingFiles();
+            if (copied > 0) {
+                log.info("Copied {} study PDF(s) from the upload folder into the database", copied);
+            }
             int count = documents.reloadIndex();
             log.info("Search index ready: {} chunks", count);
             // Load the embedding model now so the first question is fast.

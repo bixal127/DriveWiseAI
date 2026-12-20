@@ -75,6 +75,7 @@ public class HomeController {
         model.addAttribute("testCount", tests.listPublished().size());
         model.addAttribute("documentCount", documents.listReady().size());
         model.addAttribute("attemptCount", results.size());
+        model.addAttribute("askedAssistant", !assistant.history(me.getId()).isEmpty());
         return "dashboard/student";
     }
 

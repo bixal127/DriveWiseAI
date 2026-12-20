@@ -8,7 +8,7 @@
     <div class="page-header">
         <div>
             <h1>Study material</h1>
-            <p>Documents approved by your instructors. The AI assistant answers questions from these files.</p>
+            <p>Handbooks and notes from your instructors. Open them to read, or ask the AI assistant, which answers from these files.</p>
         </div>
         <a th:href="@{/assistant}" class="btn btn-soft"><i class="bi bi-stars me-1"></i>Ask the AI assistant</a>
     </div>
@@ -18,8 +18,9 @@
         <div class="card-body p-4">
             <h2 class="h6 mb-1"><i class="bi bi-upload me-2 text-primary"></i>Upload a PDF</h2>
             <p class="small text-muted mb-3">
-                The text is read page by page, split into small chunks and turned into embeddings so the assistant can
-                search it. Scanned PDFs (photos of pages) have no text and can't be used.
+                After you upload, DriveWise AI reads the text of every page so the AI assistant can search it and cite
+                the page. This takes a few seconds. PDF only, up to 25 MB. Scanned PDFs (photos of pages) have no
+                readable text and can't be used.
             </p>
             <form th:action="@{/documents}" method="post" enctype="multipart/form-data" class="row g-3 align-items-end" id="uploadForm">
                 <div class="col-lg-4">
@@ -50,7 +51,7 @@
             <table class="table table-modern align-middle">
                 <thead>
                 <tr><th>Document</th><th>Pages</th>
-                    <th sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">Chunks</th>
+                    <th sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')" title="Searchable text passages used by the AI assistant">Passages</th>
                     <th sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">Status</th>
                     <th>Uploaded</th><th class="text-end"></th></tr>
                 </thead>
@@ -76,11 +77,11 @@
                     </td>
                     <td class="text-end text-nowrap">
                         <a th:if="${d.ready}" th:href="@{/documents/{id}/file(id=${d.id})}" target="_blank" rel="noopener"
-                           class="btn btn-sm btn-white"><i class="bi bi-eye me-1"></i>Open</a>
+                           class="btn btn-sm btn-white" th:attr="aria-label=${'Open ' + d.title + ' (PDF, new tab)'}"><i class="bi bi-eye me-1" aria-hidden="true"></i>Open</a>
                         <form sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')" class="d-inline"
                               th:action="@{/documents/{id}/delete(id=${d.id})}" method="post"
                               onsubmit="return confirm('Delete this document? The AI assistant will stop using it.')">
-                            <button class="btn btn-sm btn-white text-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                            <button class="btn btn-sm btn-white text-danger" type="submit" title="Delete" th:attr="aria-label=${'Delete ' + d.title}"><i class="bi bi-trash" aria-hidden="true"></i></button>
                         </form>
                     </td>
                 </tr>

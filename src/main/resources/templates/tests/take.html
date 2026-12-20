@@ -11,7 +11,7 @@
                 <div class="page-header mb-3">
                     <div>
                         <h1 th:text="${attempt.test.title}">Test</h1>
-                        <p th:text="${#lists.size(questions) + ' questions · pass mark ' + attempt.test.passPercentage + '%. Choose one answer for each question.'}">info</p>
+                        <p th:text="${#lists.size(questions) + ' questions · pass mark ' + attempt.test.passPercentage + '%. Choose one answer for each question, then press Submit test. Your answers are only saved when you submit.'}">info</p>
                     </div>
                 </div>
                 <div class="card q-card mb-3" th:each="q, it : ${questions}" th:id="${'q-' + it.count}">

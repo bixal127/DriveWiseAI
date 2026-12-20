@@ -5,26 +5,27 @@
 <aside th:fragment="aside" class="auth-aside">
     <a th:replace="~{fragments/layout :: brand}"></a>
     <div>
-        <h2 class="mb-3">Learn to drive. Pass the theory test.</h2>
+        <h2 class="mb-3">Get ready for your driving licence theory test.</h2>
         <p class="opacity-75 mb-4" style="max-width: 440px">
-            Your driving centre's courses, lessons, study material and mock tests in one place, with an AI study
-            assistant that answers from your instructors' own notes.
+            DriveWise AI is a website for driving schools and their students: courses, study material, practice
+            tests and driving lessons in one place, with an AI assistant that answers from the school's own handbook.
         </p>
         <div class="feature-row">
             <span class="ic"><i class="bi bi-stars"></i></span>
-            <div><strong>AI Study Assistant</strong><span>Ask anything about the study material. Every answer shows its page.</span></div>
+            <div><strong>AI study assistant</strong><span>Ask about road signs, rules or safety. Every answer shows the handbook page it came from.</span></div>
         </div>
         <div class="feature-row">
             <span class="ic"><i class="bi bi-ui-checks"></i></span>
-            <div><strong>Online mock tests</strong><span>Instant scoring and a topic-by-topic report.</span></div>
+            <div><strong>Practice tests</strong><span>Timed like the real exam, marked instantly, with your weakest topic highlighted.</span></div>
         </div>
         <div class="feature-row">
             <span class="ic"><i class="bi bi-car-front"></i></span>
-            <div><strong>Practical lessons</strong><span>See your schedule, scores and instructor remarks.</span></div>
+            <div><strong>Driving lessons</strong><span>See when your next lesson is, plus your instructor's score and comments.</span></div>
         </div>
+        <a th:href="@{/}" class="btn btn-ghost-light mt-4">What is DriveWise AI? <i class="bi bi-arrow-right ms-1"></i></a>
     </div>
     <div class="mock-card d-none d-xl-block align-self-end" style="max-width: 330px">
-        <div class="small fw-semibold text-muted mb-1"><i class="bi bi-stars me-1"></i>AI Assistant</div>
+        <div class="small fw-semibold text-muted mb-1"><i class="bi bi-stars me-1"></i>AI assistant</div>
         <div class="fw-bold mb-1">What does a blue circular sign mean?</div>
         <div class="small">Blue circles are mandatory signs: they tell you what you must do. <span class="badge soft-primary">[1]</span></div>
         <div class="small text-muted mt-2"><i class="bi bi-file-earmark-pdf me-1"></i>Driving Theory Handbook · page 2</div>
